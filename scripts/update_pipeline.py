@@ -13,6 +13,7 @@ Usage:
   python3 scripts/update_pipeline.py                      # Build from dc-311-sentinel warehouse
   python3 scripts/update_pipeline.py --refresh-sentinel   # Refresh dc-311-sentinel first, then build
   python3 scripts/update_pipeline.py --skip-route-lines   # Skip regenerating DPW street route lines
+  python3 scripts/update_pipeline.py --skip-deploy        # Skip building/deploying sibling zach-online via Wrangler
 
 Strictly adheres to:
 - No emojis across all logs and outputs
@@ -52,7 +53,9 @@ def refresh_sentinel_pipeline():
     sentinel_dir = get_sentinel_dir()
     sentinel_py = get_sentinel_python() or sys.executable
     sentinel_script = os.path.join(sentinel_dir, "scripts", "update_pipeline.py")
-    subprocess.check_call([sentinel_py, sentinel_script], cwd=sentinel_dir)
+    env = dict(os.environ)
+    env["SKIP_ZACH_ONLINE_DEPLOY"] = "1"
+    subprocess.check_call([sentinel_py, sentinel_script], cwd=sentinel_dir, env=env)
 
 
 def update_thought_timestamp(slug):
@@ -76,6 +79,26 @@ def update_thought_timestamp(slug):
         with open(thought_path, "w", encoding="utf-8") as f:
             f.write(updated)
         print(f"Updated {thought_path} updatedDate -> {now_iso}")
+
+
+def deploy_zach_online():
+    """Build and deploy sibling zach-online via Wrangler if present."""
+    zach_dir = os.path.join(os.path.dirname(BASE_DIR), "zach-online")
+    if not os.path.exists(zach_dir):
+        return
+    print("\n=== Building and deploying sibling zach-online via Wrangler ===")
+    t0 = time.time()
+    env = dict(os.environ)
+    env["ASTRO_TELEMETRY_DISABLED"] = "1"
+    env.setdefault("CLOUDFLARE_ACCOUNT_ID", "9261ac50c4efaedd4ac813c9aad0590f")
+    subprocess.run(["npm", "run", "build"], cwd=zach_dir, env=env, check=True)
+    subprocess.run(
+        ["npx", "-y", "wrangler", "pages", "deploy", "dist", "--project-name=zach-online", "--branch=main"],
+        cwd=zach_dir,
+        env=env,
+        check=True,
+    )
+    print(f"=== Deployed zach-online in {time.time() - t0:.2f}s ===")
 
 
 def verify_sentinel_warehouse():
@@ -169,6 +192,10 @@ def main():
         lambda: subprocess.check_call([sys.executable, os.path.join(BASE_DIR, 'scripts', 'build_index_page.py')])
     )
     update_thought_timestamp("missed-collections")
+
+    skip_deploy = "--skip-deploy" in sys.argv or os.environ.get("SKIP_ZACH_ONLINE_DEPLOY") == "1"
+    if not skip_deploy:
+        deploy_zach_online()
 
     total_elapsed = time.time() - t_start
     print("\n" + "=" * 70)
