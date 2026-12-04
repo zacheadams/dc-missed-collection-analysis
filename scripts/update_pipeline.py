@@ -19,6 +19,7 @@ Strictly adheres to:
 """
 
 import os
+import re
 import subprocess
 import sys
 import time
@@ -52,6 +53,29 @@ def refresh_sentinel_pipeline():
     sentinel_py = get_sentinel_python() or sys.executable
     sentinel_script = os.path.join(sentinel_dir, "scripts", "update_pipeline.py")
     subprocess.check_call([sentinel_py, sentinel_script], cwd=sentinel_dir)
+
+
+def update_thought_timestamp(slug):
+    """Update updatedDate in sibling zach-online/src/content/thoughts/<slug>.md if present."""
+    thought_path = os.path.join(
+        os.path.dirname(BASE_DIR), "zach-online", "src", "content", "thoughts", f"{slug}.md"
+    )
+    if not os.path.exists(thought_path):
+        return
+    with open(thought_path, "r", encoding="utf-8") as f:
+        content = f.read()
+    now_iso = datetime.now().astimezone().isoformat(timespec="seconds")
+    updated, count = re.subn(
+        r"^updatedDate:\s*.*$",
+        f"updatedDate: {now_iso}",
+        content,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if count:
+        with open(thought_path, "w", encoding="utf-8") as f:
+            f.write(updated)
+        print(f"Updated {thought_path} updatedDate -> {now_iso}")
 
 
 def verify_sentinel_warehouse():
@@ -144,6 +168,7 @@ def main():
         "Compiling Central Project Hub (index.html)",
         lambda: subprocess.check_call([sys.executable, os.path.join(BASE_DIR, 'scripts', 'build_index_page.py')])
     )
+    update_thought_timestamp("missed-collections")
 
     total_elapsed = time.time() - t_start
     print("\n" + "=" * 70)
