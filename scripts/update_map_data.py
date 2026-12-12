@@ -19,6 +19,16 @@ from zoneinfo import ZoneInfo
 ensure_shared_package()
 from dc_shared.config import get_ward_councilmembers
 from dc_shared.io_utils import atomic_write_json
+from dc_shared.spatial_utils import round_coords
+
+
+def _slim_geometry(geom, decimals=5):
+    if not isinstance(geom, dict):
+        return geom
+    out = dict(geom)
+    if "coordinates" in out:
+        out["coordinates"] = round_coords(out["coordinates"], decimals)
+    return out
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NY_TZ = ZoneInfo("America/New_York")
@@ -235,7 +245,7 @@ def update_map_data():
     for s in smd_index:
         smd_features.append({
             "type": "Feature",
-            "geometry": s["geometry"],
+            "geometry": _slim_geometry(s["geometry"]),
             "properties": {
                 "smd_id": s["smd_id"],
                 "anc_id": s["anc_id"],
@@ -282,7 +292,7 @@ def update_map_data():
         st30 = ward_stats_30d[wnum]
         ward_features.append({
             "type": "Feature",
-            "geometry": w["geometry"],
+            "geometry": _slim_geometry(w["geometry"]),
             "properties": {
                 "ward": wnum,
                 "name": f"Ward {wnum}",
@@ -326,7 +336,7 @@ def update_map_data():
             for feat in t_base.get("features", []):
                 p = dict(feat.get("properties", {}))
                 p["route_area"] = p.get("TrashRouteArea", p.get("route_area"))
-                trash_routes["features"].append({"type": "Feature", "geometry": feat.get("geometry"), "properties": p})
+                trash_routes["features"].append({"type": "Feature", "geometry": _slim_geometry(feat.get("geometry")), "properties": p})
 
     if os.path.exists(rec_base_path):
         with open(rec_base_path, "r", encoding="utf-8") as f:
@@ -334,7 +344,7 @@ def update_map_data():
             for feat in r_base.get("features", []):
                 p = dict(feat.get("properties", {}))
                 p["route"] = p.get("Route", p.get("route"))
-                recycle_routes["features"].append({"type": "Feature", "geometry": feat.get("geometry"), "properties": p})
+                recycle_routes["features"].append({"type": "Feature", "geometry": _slim_geometry(feat.get("geometry")), "properties": p})
 
     # Ensure route area descriptions are up-to-date
     for feat in trash_routes.get("features", []):
@@ -384,7 +394,7 @@ def update_map_data():
         "wards": {"type": "FeatureCollection", "features": ward_features}
     }
 
-    atomic_write_json(output_path, final_payload)
+    atomic_write_json(output_path, final_payload, separators=(",", ":"))
 
     print(f"Successfully updated {output_path} with 180-day and 30-day metrics.")
     print(f"180-day tickets: {matched_180d}, 30-day tickets: {matched_30d}")

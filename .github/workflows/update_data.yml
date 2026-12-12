@@ -58,11 +58,13 @@ jobs:
           SENTINEL_DIR: ${{ github.workspace }}/dc-311-sentinel
         run: python scripts/update_pipeline.py --skip-deploy
 
-      - name: Verify outputs
+      - name: Verify outputs and run unit tests
         working-directory: dc-missed-collections
         env:
           SENTINEL_DIR: ${{ github.workspace }}/dc-311-sentinel
-        run: python scripts/verify_route_tooltips.py
+        run: |
+          python -m unittest discover -s tests -v
+          python scripts/verify_route_tooltips.py
 
       - name: Commit and push changes
         working-directory: dc-missed-collections

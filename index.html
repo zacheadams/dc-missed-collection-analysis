@@ -5,51 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Missed Collections • Index</title>
 
+  <script>
+    (function() {
+      var theme = 'light';
+      try {
+        var saved = localStorage.getItem("dc_map_theme");
+        if (saved === 'dark' || saved === 'light') {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      } catch (_) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <!-- Self-hosted IBM Plex Mono (loaded via @font-face in CSS) -->
 
   <style>
-    @font-face {
+    @font-face {{
       font-family: 'IBM Plex Mono';
       font-style: normal;
       font-weight: 400;
       font-display: swap;
       src: url('assets/fonts/IBMPlexMono-Regular.woff2') format('woff2');
-    }
-    @font-face {
+    }}
+    @font-face {{
       font-family: 'IBM Plex Mono';
       font-style: italic;
       font-weight: 400;
       font-display: swap;
       src: url('assets/fonts/IBMPlexMono-Italic.woff2') format('woff2');
-    }
-    @font-face {
+    }}
+    @font-face {{
       font-family: 'IBM Plex Mono';
       font-style: normal;
       font-weight: 500;
       font-display: swap;
       src: url('assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
-    }
-    @font-face {
+    }}
+    @font-face {{
       font-family: 'IBM Plex Mono';
       font-style: normal;
       font-weight: 600;
       font-display: swap;
       src: url('assets/fonts/IBMPlexMono-SemiBold.woff2') format('woff2');
-    }
-    @font-face {
+    }}
+    @font-face {{
       font-family: 'IBM Plex Mono';
       font-style: normal;
       font-weight: 700;
       font-display: swap;
       src: url('assets/fonts/IBMPlexMono-Bold.woff2') format('woff2');
-    }
-    @font-face {
+    }}
+    @font-face {{
       font-family: 'IBM Plex Mono';
       font-style: normal;
       font-weight: 800;
       font-display: swap;
       src: url('assets/fonts/IBMPlexMono-Bold.woff2') format('woff2');
-    }
+    }}
 
     :root {
       --font-mono: 'IBM Plex Mono', monospace;
@@ -103,16 +121,21 @@
       --badge-border: rgba(56, 189, 248, 0.3);
     }
 
-    *, *::before, *::after {
+    *, *::before, *::after {{
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: inherit;
-    }
+    }}
 
-    input, button, select, textarea, optgroup {
+    input, button, select, textarea, optgroup {{
       font-family: var(--font-mono) !important;
-    }
+    }}
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {{
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }}
 
     body {
       background-color: var(--bg-page);
@@ -487,18 +510,18 @@
 <body>
 
   <!-- Top Navigation Bar -->
-  <nav class="site-nav">
+  <nav class="site-nav" aria-label="Primary navigation">
     <div class="nav-brand">
       <a href="index.html" class="nav-title">Missed Collections</a>
       <span class="nav-subtitle">Where—and why—are <span class="kw-trash">trash</span> and <span class="kw-recycle">recycling</span> pickups missed in DC?</span>
     </div>
     <div class="nav-links">
-      <a href="index.html" class="nav-link active">Index</a>
+      <a href="index.html" class="nav-link active" aria-current="page">Index</a>
       <a href="map.html" class="nav-link">Map</a>
       <a href="report.html" class="nav-link">Report</a>
       <a href="tables.html" class="nav-link">Tables and Graphs</a>
-      <button onclick="toggleTheme()" class="btn-action" id="theme-toggle-btn">Theme: Light</button>
-      <button onclick="window.print()" class="btn-action">Export (PDF)</button>
+      <button type="button" onclick="toggleTheme()" class="btn-action" id="theme-toggle-btn" aria-pressed="false">Theme: Light</button>
+      <button type="button" onclick="window.print()" class="btn-action">Export (PDF)</button>
     </div>
   </nav>
 
@@ -553,23 +576,30 @@
 
   <script>
     // Theme Management
-    function safeGetStorage(key) {
-      try { return localStorage.getItem(key); } catch (_) { return null; }
-    }
-    function safeSetStorage(key, val) {
-      try { localStorage.setItem(key, val); } catch (_) {}
-    }
+    function safeGetStorage(key) {{
+      try {{ return localStorage.getItem(key); }} catch (_) {{ return null; }}
+    }}
+    function safeSetStorage(key, val) {{
+      try {{ localStorage.setItem(key, val); }} catch (_) {{}}
+    }}
 
-    let currentTheme = 'light';
-    const savedTheme = safeGetStorage('dc_map_theme');
-    if (savedTheme === 'dark' || savedTheme === 'light') {
-      currentTheme = savedTheme;
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      currentTheme = 'dark';
+    let currentTheme = document.documentElement.getAttribute('data-theme');
+    if (currentTheme !== 'dark' && currentTheme !== 'light') {
+      const savedTheme = safeGetStorage('dc_map_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        currentTheme = savedTheme;
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        currentTheme = 'dark';
+      } else {
+        currentTheme = 'light';
+      }
+      document.documentElement.setAttribute('data-theme', currentTheme);
     }
-    document.documentElement.setAttribute('data-theme', currentTheme);
     const themeBtn = document.getElementById('theme-toggle-btn');
-    if (themeBtn) themeBtn.innerText = currentTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+    if (themeBtn) {
+      themeBtn.innerText = currentTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      themeBtn.setAttribute('aria-pressed', String(currentTheme === 'dark'));
+    }
 
     function toggleTheme() {
       const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -581,7 +611,10 @@
       document.documentElement.setAttribute('data-theme', theme);
       safeSetStorage('dc_map_theme', theme);
       const btn = document.getElementById('theme-toggle-btn');
-      if (btn) btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      if (btn) {
+        btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+        btn.setAttribute('aria-pressed', String(theme === 'dark'));
+      }
     }
   </script>
 </body>

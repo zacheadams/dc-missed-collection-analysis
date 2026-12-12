@@ -63,12 +63,6 @@ ASSETS = [
         'url': 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
         'dest': os.path.join(VENDOR_DIR, 'html2canvas', 'html2canvas.min.js'),
         'sha256': 'e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb'
-    },
-    # jsPDF-AutoTable 3.8.2
-    {
-        'url': 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
-        'dest': os.path.join(VENDOR_DIR, 'jspdf-autotable', 'jspdf.plugin.autotable.min.js'),
-        'sha256': '27a9c3b61843c6312b87f142d40fe77c0f0f054c9f3cdeccc4bfd5f3322859c8'
     }
 ]
 

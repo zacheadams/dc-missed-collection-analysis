@@ -31,117 +31,16 @@ from sentinel_source import ensure_shared_package
 
 ensure_shared_package()
 from dc_shared.config import get_ward_councilmembers
+from dc_shared.io_utils import atomic_write_text
 from dc_shared.spatial_utils import anc_sort_key
-from dc_shared.ui_helpers import safe_json_for_script
+from dc_shared.ui_helpers import BASE_RESET_CSS, FONT_FACE_CSS, SAFE_STORAGE_JS, render_theme_init_script, safe_json_for_script
 
-# Load Datasets
-addr_stats_path = os.path.join(BASE_DIR, 'data', 'smd_address_stats.json')
-if not os.path.exists(addr_stats_path):
-    raise FileNotFoundError(f"Missing address stats file: {addr_stats_path}. Run scripts/analyze_repeat_addresses.py first.")
-route_stats_path = os.path.join(BASE_DIR, 'data', 'route_stats.json')
-if not os.path.exists(route_stats_path):
-    raise FileNotFoundError(f"Missing route stats file: {route_stats_path}. Run scripts/compute_route_stats.py first.")
-route_areas_path = os.path.join(BASE_DIR, 'data', 'route_areas.json')
-config_path = os.path.join(BASE_DIR, 'data', 'config.json')
-
-with open(addr_stats_path, 'r', encoding='utf-8') as f:
-    addr_data = json.load(f)
-
-with open(route_stats_path, 'r', encoding='utf-8') as f:
-    route_data = json.load(f)
-
-route_areas = {}
-if os.path.exists(route_areas_path):
-    with open(route_areas_path, 'r', encoding='utf-8') as f:
-        route_areas = json.load(f)
-
-ward_council = {int(k): v for k, v in get_ward_councilmembers().items()}
-
-citywide = addr_data['citywide']
-wards_stats = addr_data['wards'] # keys "1".."8"
-smds_list = addr_data['smds']     # 345 SMDs
-
-trash_routes = route_data['trash_routes']
-recycle_routes = route_data['recycle_routes']
-all_routes = []
-for r in trash_routes:
-    r_copy = dict(r)
-    r_copy['stream'] = 'Trash'
-    aid = r_copy['route_id']
-    r_copy['area_sq_mi'] = route_areas.get('trash_routes', {}).get(aid, {}).get('area_sq_mi', 0.0)
-    density = round(r_copy['total'] / r_copy['area_sq_mi'], 1) if r_copy['area_sq_mi'] > 0 else 0.0
-    r_copy['density'] = density
-    all_routes.append(r_copy)
-
-for r in recycle_routes:
-    r_copy = dict(r)
-    r_copy['stream'] = 'Recycling'
-    aid = r_copy['route_id']
-    r_copy['area_sq_mi'] = route_areas.get('recycle_routes', {}).get(aid, {}).get('area_sq_mi', 0.0)
-    density = round(r_copy['total'] / r_copy['area_sq_mi'], 1) if r_copy['area_sq_mi'] > 0 else 0.0
-    r_copy['density'] = density
-    all_routes.append(r_copy)
-
-# Sort all routes by total requests descending initially
-all_routes.sort(key=lambda x: x['total'], reverse=True)
-
-# Aggregate ANC Stats (preserving multi-ward ANCs such as 3/4G and 8F)
-anc_dict = defaultdict(lambda: {
-    'anc_id': '',
-    'wards': set(),
-    'ward': 0,
-    'total': 0,
-    'trash': 0,
-    'recycling': 0,
-    'unique_addrs': 0,
-    'repeat_addrs': 0,
-    'smd_count': 0
-})
-
-for smd in smds_list:
-    anc = smd['anc_id']
-    w = int(smd['ward'])
-    anc_dict[anc]['anc_id'] = anc
-    anc_dict[anc]['wards'].add(w)
-    anc_dict[anc]['ward'] = w
-    anc_dict[anc]['total'] += smd['total']
-    anc_dict[anc]['trash'] += smd['trash']
-    anc_dict[anc]['recycling'] += smd['recycling']
-    anc_dict[anc]['unique_addrs'] += smd['unique_addrs']
-    anc_dict[anc]['repeat_addrs'] += smd['repeat_addrs']
-    anc_dict[anc]['smd_count'] += 1
-
-ancs_list = []
-for anc, d in anc_dict.items():
-    d['repeat_rate'] = round(d['repeat_addrs'] / d['unique_addrs'] * 100, 1) if d['unique_addrs'] > 0 else 0.0
-    sorted_wards = sorted(d['wards'])
-    d['wards_list'] = sorted_wards
-    d['ward'] = sorted_wards[0] if sorted_wards else 0
-    d['ward_label'] = ' / '.join(str(w) for w in sorted_wards)
-    d['ward_tokens'] = ','.join(str(w) for w in sorted_wards)
-    ancs_list.append(d)
-
-ancs_list.sort(key=lambda x: anc_sort_key(x['anc_id']))
-
-# Chart 1 Data: Ward Breakdown (Trash vs Recycling)
-chart_ward_labels = [f"Ward {w}" for w in range(1, 9)]
-chart_ward_trash = [wards_stats[str(w)]['trash'] for w in range(1, 9)]
-chart_ward_rec = [wards_stats[str(w)]['recycling'] for w in range(1, 9)]
-
-# Chart 2 Data: Ward Address Recurrence
-chart_ward_single = [wards_stats[str(w)]['unique_addresses'] - wards_stats[str(w)]['repeat_addresses'] for w in range(1, 9)]
-chart_ward_repeat = [wards_stats[str(w)]['repeat_addresses'] for w in range(1, 9)]
-chart_ward_repeat_pct = [wards_stats[str(w)]['repeat_rate'] for w in range(1, 9)]
-
-# Chart 3 Data: Scheduled Collection Day Volumes (sum of route totals across scheduled weekday(s))
-days_order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
-trash_by_day = defaultdict(int)
-rec_by_day = defaultdict(int)
+DAYS_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
 
 def _allocate_route_to_scheduled_days(route_obj, target_dict):
     sched = route_obj.get('schedule', '')
-    sched_days = [d for d in days_order if d in sched]
+    sched_days = [d for d in DAYS_ORDER if d in sched]
     tot = int(route_obj.get('total', 0))
     if not sched_days or tot <= 0:
         return
@@ -165,102 +64,146 @@ def _allocate_route_to_scheduled_days(route_obj, target_dict):
         target_dict[d] += val
 
 
-for r in trash_routes:
-    _allocate_route_to_scheduled_days(r, trash_by_day)
+def main():
+    # Load Datasets
+    addr_stats_path = os.path.join(BASE_DIR, 'data', 'smd_address_stats.json')
+    if not os.path.exists(addr_stats_path):
+        raise FileNotFoundError(f"Missing address stats file: {addr_stats_path}. Run scripts/analyze_repeat_addresses.py first.")
+    route_stats_path = os.path.join(BASE_DIR, 'data', 'route_stats.json')
+    if not os.path.exists(route_stats_path):
+        raise FileNotFoundError(f"Missing route stats file: {route_stats_path}. Run scripts/compute_route_stats.py first.")
+    route_areas_path = os.path.join(BASE_DIR, 'data', 'route_areas.json')
 
-for r in recycle_routes:
-    _allocate_route_to_scheduled_days(r, rec_by_day)
+    with open(addr_stats_path, 'r', encoding='utf-8') as f:
+        addr_data = json.load(f)
 
-chart_day_trash = [trash_by_day[d] for d in days_order]
-chart_day_rec = [rec_by_day[d] for d in days_order]
+    with open(route_stats_path, 'r', encoding='utf-8') as f:
+        route_data = json.load(f)
 
-# Chart 4 Data: Total Requests vs. Service Area by Route (Scatter Plot)
-scatter_trash_data = [
-    {
-        'x': r['total'],
-        'y': round(r['area_sq_mi'], 3),
-        'route_id': r['route_id'],
-        'density': r['density'],
-        'stream': 'Trash'
+    route_areas = {}
+    if os.path.exists(route_areas_path):
+        with open(route_areas_path, 'r', encoding='utf-8') as f:
+            route_areas = json.load(f)
+
+    ward_council = {int(k): v for k, v in get_ward_councilmembers().items()}
+
+    citywide = addr_data['citywide']
+    wards_stats = addr_data['wards']
+    smds_list = addr_data['smds']
+
+    trash_routes = route_data['trash_routes']
+    recycle_routes = route_data['recycle_routes']
+    all_routes = []
+    for r in trash_routes:
+        r_copy = dict(r)
+        r_copy['stream'] = 'Trash'
+        aid = r_copy['route_id']
+        r_copy['area_sq_mi'] = route_areas.get('trash_routes', {}).get(aid, {}).get('area_sq_mi', 0.0)
+        density = round(r_copy['total'] / r_copy['area_sq_mi'], 1) if r_copy['area_sq_mi'] > 0 else 0.0
+        r_copy['density'] = density
+        all_routes.append(r_copy)
+
+    for r in recycle_routes:
+        r_copy = dict(r)
+        r_copy['stream'] = 'Recycling'
+        aid = r_copy['route_id']
+        r_copy['area_sq_mi'] = route_areas.get('recycle_routes', {}).get(aid, {}).get('area_sq_mi', 0.0)
+        density = round(r_copy['total'] / r_copy['area_sq_mi'], 1) if r_copy['area_sq_mi'] > 0 else 0.0
+        r_copy['density'] = density
+        all_routes.append(r_copy)
+
+    all_routes.sort(key=lambda x: x['total'], reverse=True)
+
+    anc_dict = defaultdict(lambda: {
+        'anc_id': '',
+        'wards': set(),
+        'ward': 0,
+        'total': 0,
+        'trash': 0,
+        'recycling': 0,
+        'unique_addrs': 0,
+        'repeat_addrs': 0,
+        'smd_count': 0
+    })
+
+    for smd in smds_list:
+        anc = smd['anc_id']
+        w = int(smd['ward'])
+        anc_dict[anc]['anc_id'] = anc
+        anc_dict[anc]['wards'].add(w)
+        anc_dict[anc]['ward'] = w
+        anc_dict[anc]['total'] += smd['total']
+        anc_dict[anc]['trash'] += smd['trash']
+        anc_dict[anc]['recycling'] += smd['recycling']
+        anc_dict[anc]['unique_addrs'] += smd['unique_addrs']
+        anc_dict[anc]['repeat_addrs'] += smd['repeat_addrs']
+        anc_dict[anc]['smd_count'] += 1
+
+    ancs_list = []
+    for anc, d in anc_dict.items():
+        d['repeat_rate'] = round(d['repeat_addrs'] / d['unique_addrs'] * 100, 1) if d['unique_addrs'] > 0 else 0.0
+        sorted_wards = sorted(d['wards'])
+        d['wards_list'] = sorted_wards
+        d['ward'] = sorted_wards[0] if sorted_wards else 0
+        d['ward_label'] = ' / '.join(str(w) for w in sorted_wards)
+        d['ward_tokens'] = ','.join(str(w) for w in sorted_wards)
+        ancs_list.append(d)
+
+    ancs_list.sort(key=lambda x: anc_sort_key(x['anc_id']))
+
+    chart_ward_labels = [f"Ward {w}" for w in range(1, 9)]
+    chart_ward_trash = [wards_stats[str(w)]['trash'] for w in range(1, 9)]
+    chart_ward_rec = [wards_stats[str(w)]['recycling'] for w in range(1, 9)]
+
+    chart_ward_single = [wards_stats[str(w)]['unique_addresses'] - wards_stats[str(w)]['repeat_addresses'] for w in range(1, 9)]
+    chart_ward_repeat = [wards_stats[str(w)]['repeat_addresses'] for w in range(1, 9)]
+    chart_ward_repeat_pct = [wards_stats[str(w)]['repeat_rate'] for w in range(1, 9)]
+
+    trash_by_day = defaultdict(int)
+    rec_by_day = defaultdict(int)
+    for r in trash_routes:
+        _allocate_route_to_scheduled_days(r, trash_by_day)
+    for r in recycle_routes:
+        _allocate_route_to_scheduled_days(r, rec_by_day)
+
+    chart_day_trash = [trash_by_day[d] for d in DAYS_ORDER]
+    chart_day_rec = [rec_by_day[d] for d in DAYS_ORDER]
+
+    scatter_trash_data = [
+        {'x': r['total'], 'y': round(r['area_sq_mi'], 3), 'route_id': r['route_id'], 'density': r['density'], 'stream': 'Trash'}
+        for r in all_routes if r['stream'] == 'Trash'
+    ]
+    scatter_rec_data = [
+        {'x': r['total'], 'y': round(r['area_sq_mi'], 3), 'route_id': r['route_id'], 'density': r['density'], 'stream': 'Recycling'}
+        for r in all_routes if r['stream'] == 'Recycling'
+    ]
+
+    day_sort_map = {
+        'Monday': 1, 'Tuesday': 2, 'Wednesday': 3, 'Thursday': 4, 'Friday': 5,
+        'Monday/Thursday': 1.1, 'Monday or Thursday': 1.2, 'Monday or Wednesday': 1.3, 'Monday, Wednesday, or Thursday': 1.4,
+        'Tuesday/Friday': 2.1, 'Tuesday or Friday': 2.2, 'Tuesday or Wednesday': 2.3
     }
-    for r in all_routes if r['stream'] == 'Trash'
-]
 
-scatter_rec_data = [
-    {
-        'x': r['total'],
-        'y': round(r['area_sq_mi'], 3),
-        'route_id': r['route_id'],
-        'density': r['density'],
-        'stream': 'Recycling'
-    }
-    for r in all_routes if r['stream'] == 'Recycling'
-]
+    font_css = FONT_FACE_CSS.replace('{', '{{').replace('}', '}}')
+    safe_storage_js = SAFE_STORAGE_JS.replace('{', '{{').replace('}', '}}')
+    theme_init_script = render_theme_init_script('dc_map_theme')
 
-day_sort_map = {
-    'Monday': 1, 'Tuesday': 2, 'Wednesday': 3, 'Thursday': 4, 'Friday': 5,
-    'Monday/Thursday': 1.1, 'Monday or Thursday': 1.2, 'Monday or Wednesday': 1.3, 'Monday, Wednesday, or Thursday': 1.4,
-    'Tuesday/Friday': 2.1, 'Tuesday or Friday': 2.2, 'Tuesday or Wednesday': 2.3
-}
-
-# HTML Template
-html_content = f"""<!DOCTYPE html>
+    html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Missed Collections • Tables and Graphs</title>
 
+{theme_init_script}
   <!-- Self-hosted IBM Plex Mono (loaded via @font-face in CSS) -->
 
   <!-- Local Vendored Assets -->
   <script src="assets/vendor/chartjs/chart.umd.min.js"></script>
   <script src="assets/vendor/jspdf/jspdf.umd.min.js"></script>
-  <script src="assets/vendor/html2canvas/html2canvas.min.js"></script>
 
   <style>
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Regular.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: italic;
-      font-weight: 400;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Italic.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 500;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 600;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-SemiBold.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 700;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Bold.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 800;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Bold.woff2') format('woff2');
-    }}
+{font_css}
 
     :root {{
       --font-mono: 'IBM Plex Mono', monospace;
@@ -666,6 +609,11 @@ html_content = f"""<!DOCTYPE html>
       font-variant-numeric: tabular-nums;
     }}
 
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, th:focus-visible {{
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }}
+
     /* Footer */
     .site-footer {{
       margin-top: 48px;
@@ -701,7 +649,7 @@ html_content = f"""<!DOCTYPE html>
 <body>
 
   <!-- Top Navigation Bar -->
-  <nav class="site-nav">
+  <nav class="site-nav" aria-label="Primary navigation">
     <div class="nav-brand">
       <a href="index.html" class="nav-title">Missed Collections</a>
       <span class="nav-subtitle">Where—and why—are <span class="kw-trash">trash</span> and <span class="kw-recycle">recycling</span> pickups missed in DC?</span>
@@ -710,13 +658,13 @@ html_content = f"""<!DOCTYPE html>
       <a href="index.html" class="nav-link">Index</a>
       <a href="map.html" class="nav-link">Map</a>
       <a href="report.html" class="nav-link">Report</a>
-      <a href="tables.html" class="nav-link active">Tables and Graphs</a>
-      <button onclick="toggleTheme()" class="btn-action" id="theme-toggle-btn">Theme: Light</button>
-      <button onclick="window.print()" class="btn-action">Export (PDF)</button>
+      <a href="tables.html" class="nav-link active" aria-current="page">Tables and Graphs</a>
+      <button type="button" onclick="toggleTheme()" class="btn-action" id="theme-toggle-btn" aria-pressed="false">Theme: Light</button>
+      <button type="button" onclick="window.print()" class="btn-action">Export (PDF)</button>
     </div>
   </nav>
 
-  <div class="page-container">
+  <main class="page-container">
 
     <!-- Page Header -->
     <header class="report-header">
@@ -729,7 +677,7 @@ html_content = f"""<!DOCTYPE html>
         <div>
           <h2 class="section-title">Performance by Ward</h2>
         </div>
-        <button onclick="exportTableCsv('ward-table', 'dc-ward-summary')" class="btn-action">Export CSV</button>
+        <button type="button" onclick="exportTableCsv('ward-table', 'dc-ward-summary')" class="btn-action">Export CSV</button>
       </div>
 
       <div class="chart-grid">
@@ -737,8 +685,8 @@ html_content = f"""<!DOCTYPE html>
           <div class="chart-header">
             <span class="chart-title">311-reported Missed Collections by Ward and Type</span>
             <div class="chart-actions">
-              <button onclick="exportChartPng('chartWardReq', 'dc-ward-volume')" class="btn-action">PNG</button>
-              <button onclick="exportChartPdf('chartWardReq', '311-reported Missed Collections by Ward and Type', 'dc-ward-volume')" class="btn-action">PDF</button>
+              <button type="button" onclick="exportChartPng('chartWardReq', 'dc-ward-volume')" class="btn-action">PNG</button>
+              <button type="button" onclick="exportChartPdf('chartWardReq', '311-reported Missed Collections by Ward and Type', 'dc-ward-volume')" class="btn-action">PDF</button>
             </div>
           </div>
           <div class="chart-container">
@@ -750,8 +698,8 @@ html_content = f"""<!DOCTYPE html>
           <div class="chart-header">
             <span class="chart-title">311-reported Missed Collections by Ward and Repeat Status</span>
             <div class="chart-actions">
-              <button onclick="exportChartPng('chartWardRep', 'dc-ward-repeat-status')" class="btn-action">PNG</button>
-              <button onclick="exportChartPdf('chartWardRep', '311-reported Missed Collections by Ward and Repeat Status', 'dc-ward-repeat-status')" class="btn-action">PDF</button>
+              <button type="button" onclick="exportChartPng('chartWardRep', 'dc-ward-repeat-status')" class="btn-action">PNG</button>
+              <button type="button" onclick="exportChartPdf('chartWardRep', '311-reported Missed Collections by Ward and Repeat Status', 'dc-ward-repeat-status')" class="btn-action">PDF</button>
             </div>
           </div>
           <div class="chart-container">
@@ -778,14 +726,14 @@ html_content = f"""<!DOCTYPE html>
           <tbody>
 """
 
-total_citywide_requests = citywide['total_requests']
+    total_citywide_requests = citywide['total_requests']
 
-for w in range(1, 9):
-    ws = wards_stats[str(w)]
-    share_pct = round(ws['total'] / total_citywide_requests * 100, 1) if total_citywide_requests > 0 else 0.0
-    rep_display = f'<span class="val-highlight">{ws["repeat_rate"]}%</span>' if ws['repeat_rate'] >= 26.0 else f"{ws['repeat_rate']}%"
-    cm_name = escape(str(ward_council.get(w, '')))
-    html_content += f"""
+    for w in range(1, 9):
+        ws = wards_stats[str(w)]
+        share_pct = round(ws['total'] / total_citywide_requests * 100, 1) if total_citywide_requests > 0 else 0.0
+        rep_display = f'<span class="val-highlight">{ws["repeat_rate"]}%</span>' if ws['repeat_rate'] >= 26.0 else f"{ws['repeat_rate']}%"
+        cm_name = escape(str(ward_council.get(w, '')))
+        html_content += f"""
             <tr>
               <td data-sort="{w}"><strong>Ward {w}</strong></td>
               <td data-sort="{cm_name}">{cm_name}</td>
@@ -799,7 +747,7 @@ for w in range(1, 9):
             </tr>
 """
 
-html_content += f"""
+    html_content += f"""
           </tbody>
         </table>
       </div>
@@ -811,14 +759,14 @@ html_content += f"""
         <div>
           <h2 class="section-title">Performance by ANC</h2>
         </div>
-        <button onclick="exportTableCsv('anc-table', 'dc-anc-summary')" class="btn-action">Export CSV</button>
+        <button type="button" onclick="exportTableCsv('anc-table', 'dc-anc-summary')" class="btn-action">Export CSV</button>
       </div>
 
       <div class="table-container">
         <div class="table-toolbar">
           <div class="toolbar-filters">
-            <input type="text" id="anc-search" class="input-search" placeholder="Search ANC (e.g. 5E, 7B)..." oninput="filterAncTable()">
-            <select id="anc-ward-filter" class="select-filter" onchange="filterAncTable()">
+            <input type="search" id="anc-search" aria-label="Search ANC" class="input-search" placeholder="Search ANC (e.g. 5E, 7B)..." oninput="filterAncTable()">
+            <select id="anc-ward-filter" aria-label="Filter ANCs by Ward" class="select-filter" onchange="filterAncTable()">
               <option value="">All Wards</option>
               <option value="1">Ward 1</option>
               <option value="2">Ward 2</option>
@@ -851,12 +799,12 @@ html_content += f"""
           <tbody id="anc-table-body">
 """
 
-for anc in ancs_list:
-    anc_rep_display = f'<span class="val-highlight">{anc["repeat_rate"]}%</span>' if anc['repeat_rate'] >= 30.0 else f"{anc['repeat_rate']}%"
-    anc_id_esc = escape(str(anc['anc_id']))
-    anc_ward_esc = escape(str(anc['ward_label']))
-    anc_tokens_esc = escape(str(anc['ward_tokens']))
-    html_content += f"""
+    for anc in ancs_list:
+        anc_rep_display = f'<span class="val-highlight">{anc["repeat_rate"]}%</span>' if anc['repeat_rate'] >= 30.0 else f"{anc['repeat_rate']}%"
+        anc_id_esc = escape(str(anc['anc_id']))
+        anc_ward_esc = escape(str(anc['ward_label']))
+        anc_tokens_esc = escape(str(anc['ward_tokens']))
+        html_content += f"""
             <tr data-anc="{anc_id_esc}" data-ward="{anc_tokens_esc}">
               <td data-sort="{escape(str(anc['ward']))}">Ward {anc_ward_esc}</td>
               <td data-sort="{anc_id_esc}" data-type="anc"><strong>ANC {anc_id_esc}</strong></td>
@@ -869,7 +817,7 @@ for anc in ancs_list:
             </tr>
 """
 
-html_content += f"""
+    html_content += f"""
           </tbody>
         </table>
       </div>
@@ -881,7 +829,7 @@ html_content += f"""
         <div>
           <h2 class="section-title">Performance by Schedule and Route</h2>
         </div>
-        <button onclick="exportTableCsv('route-table', 'dc-route-performance')" class="btn-action">Export CSV</button>
+        <button type="button" onclick="exportTableCsv('route-table', 'dc-route-performance')" class="btn-action">Export CSV</button>
       </div>
 
       <div class="chart-grid">
@@ -889,8 +837,8 @@ html_content += f"""
           <div class="chart-header">
             <span class="chart-title">311-reported Missed Collections by Scheduled Day and Type</span>
             <div class="chart-actions">
-              <button onclick="exportChartPng('chartDayVol', 'dc-routes-by-day')" class="btn-action">PNG</button>
-              <button onclick="exportChartPdf('chartDayVol', '311-reported Missed Collections by Scheduled Day and Type', 'dc-routes-by-day')" class="btn-action">PDF</button>
+              <button type="button" onclick="exportChartPng('chartDayVol', 'dc-routes-by-day')" class="btn-action">PNG</button>
+              <button type="button" onclick="exportChartPdf('chartDayVol', '311-reported Missed Collections by Scheduled Day and Type', 'dc-routes-by-day')" class="btn-action">PDF</button>
             </div>
           </div>
           <div class="chart-container">
@@ -902,8 +850,8 @@ html_content += f"""
           <div class="chart-header">
             <span class="chart-title">311-reported Missed Collections by Service Area and Route</span>
             <div class="chart-actions">
-              <button onclick="exportChartPng('chartRouteScatter', 'dc-routes-by-service-area')" class="btn-action">PNG</button>
-              <button onclick="exportChartPdf('chartRouteScatter', '311-reported Missed Collections by Service Area and Route', 'dc-routes-by-service-area')" class="btn-action">PDF</button>
+              <button type="button" onclick="exportChartPng('chartRouteScatter', 'dc-routes-by-service-area')" class="btn-action">PNG</button>
+              <button type="button" onclick="exportChartPdf('chartRouteScatter', '311-reported Missed Collections by Service Area and Route', 'dc-routes-by-service-area')" class="btn-action">PDF</button>
             </div>
           </div>
           <div class="chart-container">
@@ -915,13 +863,13 @@ html_content += f"""
       <div class="table-container">
         <div class="table-toolbar">
           <div class="toolbar-filters">
-            <input type="text" id="route-search" class="input-search" placeholder="Search route, area, or ANC..." oninput="filterRouteTable()">
-            <select id="route-type-filter" class="select-filter" onchange="filterRouteTable()">
+            <input type="search" id="route-search" aria-label="Search route, area, or ANC" class="input-search" placeholder="Search route, area, or ANC..." oninput="filterRouteTable()">
+            <select id="route-type-filter" aria-label="Filter routes by stream" class="select-filter" onchange="filterRouteTable()">
               <option value="">All Streams</option>
               <option value="Trash">Trash (103)</option>
               <option value="Recycling">Recycling (120)</option>
             </select>
-            <select id="route-day-filter" class="select-filter" onchange="filterRouteTable()">
+            <select id="route-day-filter" aria-label="Filter routes by schedule day" class="select-filter" onchange="filterRouteTable()">
               <option value="">All Schedule Days</option>
               <option value="Monday">Monday</option>
               <option value="Tuesday">Tuesday</option>
@@ -929,7 +877,7 @@ html_content += f"""
               <option value="Thursday">Thursday</option>
               <option value="Friday">Friday</option>
             </select>
-            <select id="route-ward-filter" class="select-filter" onchange="filterRouteTable()">
+            <select id="route-ward-filter" aria-label="Filter routes by Ward" class="select-filter" onchange="filterRouteTable()">
               <option value="">All Wards</option>
               <option value="Ward 1">Ward 1</option>
               <option value="Ward 2">Ward 2</option>
@@ -942,8 +890,8 @@ html_content += f"""
             </select>
           </div>
           <div style="display: flex; gap: 8px; align-items: center;">
-            <button id="btn-prev-route" onclick="prevRoutePage()" class="btn-action">&laquo; Prev</button>
-            <button id="btn-next-route" onclick="nextRoutePage()" class="btn-action">Next &raquo;</button>
+            <button type="button" id="btn-prev-route" onclick="prevRoutePage()" class="btn-action">&laquo; Prev</button>
+            <button type="button" id="btn-next-route" onclick="nextRoutePage()" class="btn-action">Next &raquo;</button>
           </div>
           <div class="font-num" style="font-size: 11px; color: var(--text-dim);" id="route-page-info">
             Showing 1 to 25 of {len(all_routes)} routes
@@ -966,23 +914,23 @@ html_content += f"""
           <tbody id="route-table-body">
 """
 
-for r in all_routes:
-    stream = r['stream']
-    badge_cls = 'badge-trash' if stream == 'Trash' else 'badge-recycle'
-    search_text = f"{r['route_id']} {stream} {r['schedule']} {r.get('ward', '')} {r.get('area_desc', '')}".lower()
-    day_num = day_sort_map.get(r['schedule'], 99)
-    ward_str = r.get('ward', 'N/A')
-    m_ward = re.search(r'\d+', ward_str)
-    ward_num = int(m_ward.group(0)) if m_ward else 99
-    density_display = f'<span class="val-highlight">{r["density"]}</span>' if r['density'] >= 350.0 else f"{r['density']}"
-    r_id_esc = escape(str(r['route_id']))
-    stream_esc = escape(str(stream))
-    sched_esc = escape(str(r['schedule']))
-    ward_esc = escape(str(ward_str))
-    search_esc = escape(search_text)
-    area_desc_raw = r.get('area_desc', 'Citywide DPW service route')
-    area_desc_esc = escape(area_desc_raw)
-    html_content += f"""
+    for r in all_routes:
+        stream = r['stream']
+        badge_cls = 'badge-trash' if stream == 'Trash' else 'badge-recycle'
+        search_text = f"{r['route_id']} {stream} {r['schedule']} {r.get('ward', '')} {r.get('area_desc', '')}".lower()
+        day_num = day_sort_map.get(r['schedule'], 99)
+        ward_str = r.get('ward', 'N/A')
+        m_ward = re.search(r'\d+', ward_str)
+        ward_num = int(m_ward.group(0)) if m_ward else 99
+        density_display = f'<span class="val-highlight">{r["density"]}</span>' if r['density'] >= 350.0 else f"{r['density']}"
+        r_id_esc = escape(str(r['route_id']))
+        stream_esc = escape(str(stream))
+        sched_esc = escape(str(r['schedule']))
+        ward_esc = escape(str(ward_str))
+        search_esc = escape(search_text)
+        area_desc_raw = r.get('area_desc', 'Citywide DPW service route')
+        area_desc_esc = escape(area_desc_raw)
+        html_content += f"""
             <tr data-stream="{stream_esc}" data-day="{sched_esc}" data-ward="{ward_esc}" data-search="{search_esc}">
               <td data-sort="{r_id_esc}"><strong>{r_id_esc}</strong></td>
               <td data-sort="{stream_esc}"><span class="{badge_cls}">{stream_esc}</span></td>
@@ -997,7 +945,7 @@ for r in all_routes:
             </tr>
 """
 
-html_content += f"""
+    html_content += f"""
           </tbody>
         </table>
       </div>
@@ -1008,27 +956,29 @@ html_content += f"""
       <p>Last Updated {datetime.now(ZoneInfo('America/New_York')).strftime('%B %d, %Y')}</p>
     </footer>
 
-  </div>
+  </main>
 
   <script>
     // Theme Management
-    function safeGetStorage(key) {{
-      try {{ return localStorage.getItem(key); }} catch (_) {{ return null; }}
-    }}
-    function safeSetStorage(key, val) {{
-      try {{ localStorage.setItem(key, val); }} catch (_) {{}}
-    }}
+{safe_storage_js}
 
-    let currentTheme = 'light';
-    const savedTheme = safeGetStorage('dc_map_theme');
-    if (savedTheme === 'dark' || savedTheme === 'light') {{
-      currentTheme = savedTheme;
-    }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
-      currentTheme = 'dark';
+    let currentTheme = document.documentElement.getAttribute('data-theme');
+    if (currentTheme !== 'dark' && currentTheme !== 'light') {{
+      const savedTheme = safeGetStorage('dc_map_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {{
+        currentTheme = savedTheme;
+      }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
+        currentTheme = 'dark';
+      }} else {{
+        currentTheme = 'light';
+      }}
+      document.documentElement.setAttribute('data-theme', currentTheme);
     }}
-    document.documentElement.setAttribute('data-theme', currentTheme);
     const themeBtn = document.getElementById('theme-toggle-btn');
-    if (themeBtn) themeBtn.innerText = currentTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+    if (themeBtn) {{
+      themeBtn.innerText = currentTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      themeBtn.setAttribute('aria-pressed', String(currentTheme === 'dark'));
+    }}
 
     function toggleTheme() {{
       const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -1040,7 +990,10 @@ html_content += f"""
       document.documentElement.setAttribute('data-theme', theme);
       safeSetStorage('dc_map_theme', theme);
       const btn = document.getElementById('theme-toggle-btn');
-      if (btn) btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      if (btn) {{
+        btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+        btn.setAttribute('aria-pressed', String(theme === 'dark'));
+      }}
       updateChartsTheme(theme);
     }}
 
@@ -1145,7 +1098,7 @@ html_content += f"""
     const chartDayVol = new Chart(ctxDayVol, {{
       type: 'bar',
       data: {{
-        labels: {safe_json_for_script(days_order)},
+        labels: {safe_json_for_script(DAYS_ORDER)},
         datasets: [
           {{
             label: 'Trash (S0441)',
@@ -1321,20 +1274,9 @@ html_content += f"""
     // ----------------------------------------------------
     // Static Export Handlers
     // ----------------------------------------------------
-    function exportChartPng(canvasId, filename) {{
+    function _renderOpaqueChartCanvas(canvasId) {{
       const canvas = document.getElementById(canvasId);
-      const url = canvas.toDataURL('image/png', 2.0);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${{filename}}.png`;
-      a.click();
-    }}
-
-    function exportChartPdf(canvasId, title, filename) {{
-      const {{ jsPDF }} = window.jspdf;
-      const doc = new jsPDF({{ orientation: 'landscape', format: 'letter', unit: 'in' }});
-      const canvas = document.getElementById(canvasId);
-      
+      if (!canvas) return null;
       const tmpCanvas = document.createElement('canvas');
       tmpCanvas.width = canvas.width;
       tmpCanvas.height = canvas.height;
@@ -1343,6 +1285,32 @@ html_content += f"""
       tmpCtx.fillStyle = isDark ? '#121215' : '#ffffff';
       tmpCtx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
       tmpCtx.drawImage(canvas, 0, 0);
+      return tmpCanvas;
+    }}
+
+    function exportChartPng(canvasId, filename) {{
+      const tmpCanvas = _renderOpaqueChartCanvas(canvasId);
+      if (!tmpCanvas) return;
+      tmpCanvas.toBlob(blob => {{
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${{filename}}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }}, 'image/png');
+    }}
+
+    function exportChartPdf(canvasId, title, filename) {{
+      if (!window.jspdf || !window.jspdf.jsPDF) {{
+        window.print();
+        return;
+      }}
+      const tmpCanvas = _renderOpaqueChartCanvas(canvasId);
+      if (!tmpCanvas) return;
+      const {{ jsPDF }} = window.jspdf;
+      const doc = new jsPDF({{ orientation: 'landscape', format: 'letter', unit: 'in' }});
       const imgData = tmpCanvas.toDataURL('image/png', 2.0);
 
       // Title Banner
@@ -1357,13 +1325,23 @@ html_content += f"""
       doc.text('District of Columbia DPW Missed Collection Analysis', 0.75, 1.0);
       doc.text(`Generated: ${{new Date().toLocaleDateString()}}`, 0.75, 1.2);
 
-      // Insert Chart Image
-      doc.addImage(imgData, 'PNG', 0.75, 1.4, 9.5, 5.5);
+      const maxW = 9.5;
+      const maxH = 5.5;
+      const ratio = tmpCanvas.width / tmpCanvas.height;
+      let w = maxW;
+      let h = w / ratio;
+      if (h > maxH) {{
+        h = maxH;
+        w = h * ratio;
+      }}
+      const x = 0.75 + (maxW - w) / 2;
+      doc.addImage(imgData, 'PNG', x, 1.4, w, h);
       doc.save(`${{filename}}.pdf`);
     }}
 
     function exportTableCsv(tableId, filename) {{
       const table = document.getElementById(tableId);
+      if (!table) return;
       let rows;
       if (tableId === 'route-table') {{
         rows = [table.querySelector('thead tr'), ...getFilteredRouteRows()];
@@ -1373,8 +1351,10 @@ html_content += f"""
       const csv = rows.map(r => {{
         const cells = Array.from(r.querySelectorAll('th, td'));
         return cells.map(c => {{
-          let val = c.innerText.replace(/"/g, '""').trim();
-          if (/^[=\\+\\-@\\t\\r]/.test(val)) {{
+          const clone = c.cloneNode(true);
+          clone.querySelectorAll('.sort-indicator').forEach(el => el.remove());
+          let val = clone.textContent.replace(/\\s+/g, ' ').replace(/"/g, '""').trim();
+          if (/^[=@\\t\\r]|^[+-](?!\\d+(\\.\\d+)?%?$)/.test(val)) {{
             val = "'" + val;
           }}
           return `"${{val}}"`;
@@ -1387,7 +1367,7 @@ html_content += f"""
       a.href = url;
       a.download = `${{filename}}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }}
 
     // ----------------------------------------------------
@@ -1523,24 +1503,29 @@ html_content += f"""
       const tbody = table.querySelector('tbody');
       const rows = Array.from(tbody.querySelectorAll('tr'));
       const state = tableSortState[tableId];
+      const ths = table.querySelectorAll('thead th');
+      const clickedTh = ths[colIndex];
+      const isRightNum = clickedTh && (clickedTh.style.textAlign === 'right' || clickedTh.classList.contains('num'));
 
       if (state.col === colIndex) {{
         state.asc = !state.asc;
       }} else {{
         state.col = colIndex;
-        state.asc = true;
+        state.asc = !isRightNum;
       }}
 
-      // Update column header sort indicators
-      const ths = table.querySelectorAll('thead th');
+      // Update column header sort indicators and aria-sort
       ths.forEach((th, idx) => {{
         const oldInd = th.querySelector('.sort-indicator');
         if (oldInd) oldInd.remove();
         if (idx === colIndex) {{
+          th.setAttribute('aria-sort', state.asc ? 'ascending' : 'descending');
           const ind = document.createElement('span');
           ind.className = 'sort-indicator';
-          ind.innerText = state.asc ? '▴' : '▾';
+          ind.innerText = state.asc ? '\\u25b4' : '\\u25be';
           th.appendChild(ind);
+        }} else {{
+          th.setAttribute('aria-sort', 'none');
         }}
       }});
 
@@ -1549,26 +1534,28 @@ html_content += f"""
         const cellB = rowB.children[colIndex];
         if (!cellA || !cellB) return 0;
 
-        const valA = cellA.getAttribute('data-sort') !== null ? cellA.getAttribute('data-sort') : cellA.innerText.trim();
-        const valB = cellB.getAttribute('data-sort') !== null ? cellB.getAttribute('data-sort') : cellB.innerText.trim();
+        const valA = cellA.getAttribute('data-sort') !== null ? cellA.getAttribute('data-sort') : cellA.textContent.trim();
+        const valB = cellB.getAttribute('data-sort') !== null ? cellB.getAttribute('data-sort') : cellB.textContent.trim();
 
-        // Check for ANC sort
+        let cmp = 0;
         if (cellA.getAttribute('data-type') === 'anc') {{
-          const cmp = compareAnc(valA, valB);
-          return state.asc ? cmp : -cmp;
+          cmp = compareAnc(valA, valB);
+        }} else {{
+          const cleanA = valA.replace(/,/g, '').replace(/%/g, '');
+          const cleanB = valB.replace(/,/g, '').replace(/%/g, '');
+          const numA = parseFloat(cleanA);
+          const numB = parseFloat(cleanB);
+          if (!isNaN(numA) && !isNaN(numB) && !isNaN(Number(cleanA)) && !isNaN(Number(cleanB))) {{
+            cmp = numA - numB;
+          }} else {{
+            cmp = valA.localeCompare(valB, undefined, {{ numeric: true, sensitivity: 'base' }});
+          }}
         }}
-
-        // Check for numeric sort
-        const cleanA = valA.replace(/,/g, '').replace(/%/g, '');
-        const cleanB = valB.replace(/,/g, '').replace(/%/g, '');
-        const numA = parseFloat(cleanA);
-        const numB = parseFloat(cleanB);
-        if (!isNaN(numA) && !isNaN(numB) && !isNaN(Number(cleanA)) && !isNaN(Number(cleanB))) {{
-          return state.asc ? (numA - numB) : (numB - numA);
+        if (cmp === 0) {{
+          const tieA = rowA.children[0] ? rowA.children[0].textContent.trim() : '';
+          const tieB = rowB.children[0] ? rowB.children[0].textContent.trim() : '';
+          return tieA.localeCompare(tieB, undefined, {{ numeric: true }});
         }}
-
-        // Text locale comparison
-        const cmp = valA.localeCompare(valB, undefined, {{ numeric: true, sensitivity: 'base' }});
         return state.asc ? cmp : -cmp;
       }});
 
@@ -1586,8 +1573,17 @@ html_content += f"""
       const ths = table.querySelectorAll('thead th');
       ths.forEach((th, idx) => {{
         th.title = 'Click to sort ascending / descending';
+        th.setAttribute('tabindex', '0');
+        th.setAttribute('role', 'button');
+        th.setAttribute('aria-sort', 'none');
         th.addEventListener('click', () => {{
           sortTable(tableId, idx, onSortedCallback);
+        }});
+        th.addEventListener('keydown', (e) => {{
+          if (e.key === 'Enter' || e.key === ' ') {{
+            e.preventDefault();
+            sortTable(tableId, idx, onSortedCallback);
+          }}
         }});
       }});
     }}
@@ -1608,11 +1604,11 @@ html_content += f"""
 </html>
 """
 
-out_tables = os.path.join(BASE_DIR, 'tables.html')
-with open(out_tables, 'w', encoding='utf-8') as f:
-    f.write(html_content)
+    out_tables = os.path.join(BASE_DIR, 'tables.html')
+    atomic_write_text(out_tables, html_content)
 
-print(f"Successfully compiled Tables and Graphs: {out_tables}")
+    print(f"Successfully compiled Tables and Graphs: {out_tables}")
+
 
 if __name__ == '__main__':
-    pass
+    main()

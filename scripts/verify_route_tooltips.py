@@ -111,21 +111,29 @@ def verify():
 
     print("PASS: data/dc_map_data_v2.json verified for IC106, IC20, and R210_5.")
 
-    # 4. Verify map.html code structure
+    # 4. Verify map.html & assets/js/map.js code structure
     map_html_path = os.path.join(BASE_DIR, 'map.html')
     assert os.path.exists(map_html_path), "Missing map.html"
     with open(map_html_path, 'r', encoding='utf-8') as f:
         html = f.read()
 
+    map_js_path = os.path.join(BASE_DIR, 'assets/js/map.js')
+    assert os.path.exists(map_js_path), "Missing assets/js/map.js"
+    with open(map_js_path, 'r', encoding='utf-8') as f:
+        map_js = f.read()
+
+    assert 'href="assets/css/map.css"' in html
+    assert 'src="assets/js/map.js"' in html
+
     # Check spatial index includes ancs
-    assert "trashRouteIndex.push({" in html
-    assert "ancs: f.properties.ancs" in html
-    assert "recycleRouteIndex.push({" in html
+    assert "trashRouteIndex.push({" in map_js
+    assert "ancs: f.properties.ancs" in map_js
+    assert "recycleRouteIndex.push({" in map_js
 
     # Check sorting helper functions
-    assert "function compareAnc" in html
-    assert "function compareSmd" in html
-    assert "function formatSortedAncs" in html
+    assert "function compareAnc" in map_js
+    assert "function compareSmd" in map_js
+    assert "function formatSortedAncs" in map_js
 
     # Check ROUTE_STATS has trash_IC106 and recycle_R210_5 (and no deprecated line keys)
     assert '"trash_IC106":' in html
@@ -133,14 +141,14 @@ def verify():
     assert '"recycle_line_R210_5":' not in html
 
     # Check tooltip templates include dedicated ANCs rows
-    assert "ANCs: <strong" in html
+    assert "ANCs: <strong" in map_js
 
     # Check asynchronous map data fetching and loading overlay
-    assert "fetch('data/dc_map_data_v2.json')" in html
+    assert "fetch('data/dc_map_data_v2.json')" in map_js
     assert 'id="map-loading"' in html
-    assert "let MAP_DATA = null;" in html
+    assert "let MAP_DATA = null;" in map_js
 
-    print("PASS: map.html structure and asynchronous data loading verified.")
+    print("PASS: map.html and assets/js/map.js structure verified.")
 
     # 5. Headless Chrome DOM & Tooltip Execution Test
     import shutil
@@ -271,7 +279,7 @@ def verify():
             const ward2CouncilCorrect = ward2Sub === 'Councilmember: Brooke Pinto';
             const ward2ShareVisible = document.getElementById('insp-tile-share').style.display !== 'none';
             const ward2Lbl2 = document.getElementById('insp-lbl-2').textContent;
-            const ward2Lbl2Correct = ward2Lbl2 === 'Percent of Requests in Ward';
+            const ward2Lbl2Correct = ward2Lbl2 === 'Percent of Citywide Requests';
 
             // Test ANC inspector: selecting ANC 2B
             selectWard(2);
@@ -420,7 +428,7 @@ def verify():
             assert results['citywideShareHidden'], f"Headless Chrome: Percent of Requests in Ward was not hidden when Citywide"
             assert results['ward2CouncilCorrect'], f"Headless Chrome: Ward 2 councilmember incorrect: {results.get('ward2Sub')}"
             assert results['ward2ShareVisible'], f"Headless Chrome: Percent of Requests in Ward was hidden for Ward 2"
-            assert results['ward2Lbl2Correct'], f"Headless Chrome: Ward 2 label was not 'Percent of Requests in Ward'"
+            assert results['ward2Lbl2Correct'], f"Headless Chrome: Ward 2 label was not 'Percent of Citywide Requests'"
             assert results['anc2BSubCorrect'], f"Headless Chrome: ANC 2B subheader incorrect: {results.get('anc2BSub')}"
             assert results['anc2BShareVisible'], f"Headless Chrome: share tile was hidden for ANC 2B"
             assert results['anc2BLbl2Correct'], f"Headless Chrome: ANC 2B label was not 'Percent of Citywide Requests': {results.get('anc2BLbl2')}"

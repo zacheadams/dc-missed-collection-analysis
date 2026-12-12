@@ -19,80 +19,55 @@ Strictly adheres to:
 
 import json
 import os
+import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(BASE_DIR, 'scripts'))
+
+from sentinel_source import ensure_shared_package
+ensure_shared_package()
+from dc_shared.io_utils import atomic_write_text
+from dc_shared.ui_helpers import BASE_RESET_CSS, FONT_FACE_CSS, SAFE_STORAGE_JS, render_theme_init_script
+
 NY_TZ = ZoneInfo('America/New_York')
 
-addr_stats_path = os.path.join(BASE_DIR, 'data', 'smd_address_stats.json')
-if os.path.exists(addr_stats_path):
-    with open(addr_stats_path, 'r', encoding='utf-8') as f:
-        _addr_stats = json.load(f)
-else:
-    _addr_stats = {'citywide': {}, 'wards': {}}
 
-_cw = _addr_stats.get('citywide', {})
-_wards_map = _addr_stats.get('wards', {})
-_cw_unique = f"{_cw.get('unique_addresses', 0):,}"
-_cw_total = f"{_cw.get('total_requests', 0):,}"
-_cw_trash = f"{sum(w.get('trash', 0) for w in _wards_map.values()):,}"
-_cw_rec = f"{sum(w.get('recycling', 0) for w in _wards_map.values()):,}"
-_cw_rep_pct = f"{_cw.get('repeat_rate', 0.0):.1f}%"
+def main():
+    addr_stats_path = os.path.join(BASE_DIR, 'data', 'smd_address_stats.json')
+    if os.path.exists(addr_stats_path):
+        with open(addr_stats_path, 'r', encoding='utf-8') as f:
+            _addr_stats = json.load(f)
+    else:
+        _addr_stats = {'citywide': {}, 'wards': {}}
 
-# HTML Template
-html_content = f"""<!DOCTYPE html>
+    _cw = _addr_stats.get('citywide', {})
+    _wards_map = _addr_stats.get('wards', {})
+    _cw_unique = f"{_cw.get('unique_addresses', 0):,}"
+    _cw_total = f"{_cw.get('total_requests', 0):,}"
+    _cw_trash = f"{sum(w.get('trash', 0) for w in _wards_map.values()):,}"
+    _cw_rec = f"{sum(w.get('recycling', 0) for w in _wards_map.values()):,}"
+    _cw_rep_pct = f"{_cw.get('repeat_rate', 0.0):.1f}%"
+
+    font_css = FONT_FACE_CSS.replace('{', '{{').replace('}', '}}')
+    reset_css = BASE_RESET_CSS.replace('{', '{{').replace('}', '}}')
+    safe_storage_js = SAFE_STORAGE_JS.replace('{', '{{').replace('}', '}}')
+    theme_init_script = render_theme_init_script('dc_map_theme')
+
+    # HTML Template
+    html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Missed Collections • Report</title>
 
+{theme_init_script}
   <!-- Self-hosted IBM Plex Mono (loaded via @font-face in CSS) -->
 
   <style>
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Regular.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: italic;
-      font-weight: 400;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Italic.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 500;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 600;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-SemiBold.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 700;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Bold.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 800;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Bold.woff2') format('woff2');
-    }}
+{font_css}
 
     :root {{
       --font-mono: 'IBM Plex Mono', monospace;
@@ -146,12 +121,7 @@ html_content = f"""<!DOCTYPE html>
       --badge-border: rgba(56, 189, 248, 0.3);
     }}
 
-    *, *::before, *::after {{
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: inherit;
-    }}
+{reset_css}
 
     body {{
       font-family: var(--font-mono);
@@ -381,7 +351,7 @@ html_content = f"""<!DOCTYPE html>
 <body>
 
   <!-- Top Navigation Bar -->
-  <nav class="site-nav">
+  <nav class="site-nav" aria-label="Primary navigation">
     <div class="nav-brand">
       <a href="index.html" class="nav-title">Missed Collections</a>
       <span class="nav-subtitle">Where—and why—are <span class="kw-trash">trash</span> and <span class="kw-recycle">recycling</span> pickups missed in DC?</span>
@@ -389,14 +359,14 @@ html_content = f"""<!DOCTYPE html>
     <div class="nav-links">
       <a href="index.html" class="nav-link">Index</a>
       <a href="map.html" class="nav-link">Map</a>
-      <a href="report.html" class="nav-link active">Report</a>
+      <a href="report.html" class="nav-link active" aria-current="page">Report</a>
       <a href="tables.html" class="nav-link">Tables and Graphs</a>
-      <button onclick="toggleTheme()" class="btn-action" id="theme-toggle-btn">Theme: Light</button>
-      <button onclick="window.print()" class="btn-action">Export Report (PDF)</button>
+      <button type="button" onclick="toggleTheme()" class="btn-action" id="theme-toggle-btn" aria-pressed="false">Theme: Light</button>
+      <button type="button" onclick="window.print()" class="btn-action">Export Report (PDF)</button>
     </div>
   </nav>
 
-  <div class="page-container">
+  <main class="page-container">
 
     <!-- Report Header -->
     <header class="report-header">
@@ -478,27 +448,29 @@ html_content = f"""<!DOCTYPE html>
       <p>Last Updated {datetime.now(NY_TZ).strftime('%B %d, %Y')}</p>
     </footer>
 
-  </div>
+  </main>
 
   <script>
     // Theme Management
-    function safeGetStorage(key) {{
-      try {{ return localStorage.getItem(key); }} catch (_) {{ return null; }}
-    }}
-    function safeSetStorage(key, val) {{
-      try {{ localStorage.setItem(key, val); }} catch (_) {{}}
-    }}
+{safe_storage_js}
 
-    let currentTheme = 'light';
-    const savedTheme = safeGetStorage('dc_map_theme');
-    if (savedTheme === 'dark' || savedTheme === 'light') {{
-      currentTheme = savedTheme;
-    }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
-      currentTheme = 'dark';
+    let currentTheme = document.documentElement.getAttribute('data-theme');
+    if (currentTheme !== 'dark' && currentTheme !== 'light') {{
+      const savedTheme = safeGetStorage('dc_map_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {{
+        currentTheme = savedTheme;
+      }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
+        currentTheme = 'dark';
+      }} else {{
+        currentTheme = 'light';
+      }}
+      document.documentElement.setAttribute('data-theme', currentTheme);
     }}
-    document.documentElement.setAttribute('data-theme', currentTheme);
     const themeBtn = document.getElementById('theme-toggle-btn');
-    if (themeBtn) themeBtn.innerText = currentTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+    if (themeBtn) {{
+      themeBtn.innerText = currentTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      themeBtn.setAttribute('aria-pressed', String(currentTheme === 'dark'));
+    }}
 
     function toggleTheme() {{
       const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -510,18 +482,21 @@ html_content = f"""<!DOCTYPE html>
       document.documentElement.setAttribute('data-theme', theme);
       safeSetStorage('dc_map_theme', theme);
       const btn = document.getElementById('theme-toggle-btn');
-      if (btn) btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      if (btn) {{
+        btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+        btn.setAttribute('aria-pressed', String(theme === 'dark'));
+      }}
     }}
   </script>
 </body>
 </html>
 """
 
-out_report = os.path.join(BASE_DIR, 'report.html')
-with open(out_report, 'w', encoding='utf-8') as f:
-    f.write(html_content)
+    out_report = os.path.join(BASE_DIR, 'report.html')
+    atomic_write_text(out_report, html_content)
 
-print(f"Successfully compiled Unified Operational Report: {out_report}")
+    print(f"Successfully compiled Unified Operational Report: {out_report}")
+
 
 if __name__ == '__main__':
-    pass
+    main()

@@ -13,75 +13,50 @@ Strictly adheres to:
 """
 
 import os
+import sys
 import json
 from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-addr_stats_path = os.path.join(BASE_DIR, 'data', 'smd_address_stats.json')
-if not os.path.exists(addr_stats_path):
-    raise FileNotFoundError(f"Missing address stats file: {addr_stats_path}. Run scripts/analyze_repeat_addresses.py first.")
+sys.path.insert(0, os.path.join(BASE_DIR, 'scripts'))
 
-with open(addr_stats_path, 'r', encoding='utf-8') as f:
-    addr_data = json.load(f)
+from sentinel_source import ensure_shared_package
+ensure_shared_package()
+from dc_shared.io_utils import atomic_write_text
+from dc_shared.ui_helpers import BASE_RESET_CSS, FONT_FACE_CSS, SAFE_STORAGE_JS, render_theme_init_script
 
-citywide = addr_data['citywide']
-wards_stats = addr_data['wards']
 
-total_trash = sum(wards_stats[str(w)]['trash'] for w in range(1, 9))
-total_rec = sum(wards_stats[str(w)]['recycling'] for w in range(1, 9))
+def main():
+    addr_stats_path = os.path.join(BASE_DIR, 'data', 'smd_address_stats.json')
+    if not os.path.exists(addr_stats_path):
+        raise FileNotFoundError(f"Missing address stats file: {addr_stats_path}. Run scripts/analyze_repeat_addresses.py first.")
 
-html_content = f"""<!DOCTYPE html>
+    with open(addr_stats_path, 'r', encoding='utf-8') as f:
+        addr_data = json.load(f)
+
+    citywide = addr_data['citywide']
+    wards_stats = addr_data['wards']
+
+    total_trash = sum(wards_stats[str(w)]['trash'] for w in range(1, 9))
+    total_rec = sum(wards_stats[str(w)]['recycling'] for w in range(1, 9))
+
+    font_css = FONT_FACE_CSS.replace('{', '{{').replace('}', '}}')
+    reset_css = BASE_RESET_CSS.replace('{', '{{').replace('}', '}}')
+    safe_storage_js = SAFE_STORAGE_JS.replace('{', '{{').replace('}', '}}')
+    theme_init_script = render_theme_init_script('dc_map_theme')
+
+    html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Missed Collections • Index</title>
 
+{theme_init_script}
   <!-- Self-hosted IBM Plex Mono (loaded via @font-face in CSS) -->
 
   <style>
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Regular.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: italic;
-      font-weight: 400;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Italic.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 500;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 600;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-SemiBold.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 700;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Bold.woff2') format('woff2');
-    }}
-    @font-face {{
-      font-family: 'IBM Plex Mono';
-      font-style: normal;
-      font-weight: 800;
-      font-display: swap;
-      src: url('assets/fonts/IBMPlexMono-Bold.woff2') format('woff2');
-    }}
+{font_css}
 
     :root {{
       --font-mono: 'IBM Plex Mono', monospace;
@@ -135,16 +110,7 @@ html_content = f"""<!DOCTYPE html>
       --badge-border: rgba(56, 189, 248, 0.3);
     }}
 
-    *, *::before, *::after {{
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: inherit;
-    }}
-
-    input, button, select, textarea, optgroup {{
-      font-family: var(--font-mono) !important;
-    }}
+{reset_css}
 
     body {{
       background-color: var(--bg-page);
@@ -519,18 +485,18 @@ html_content = f"""<!DOCTYPE html>
 <body>
 
   <!-- Top Navigation Bar -->
-  <nav class="site-nav">
+  <nav class="site-nav" aria-label="Primary navigation">
     <div class="nav-brand">
       <a href="index.html" class="nav-title">Missed Collections</a>
       <span class="nav-subtitle">Where—and why—are <span class="kw-trash">trash</span> and <span class="kw-recycle">recycling</span> pickups missed in DC?</span>
     </div>
     <div class="nav-links">
-      <a href="index.html" class="nav-link active">Index</a>
+      <a href="index.html" class="nav-link active" aria-current="page">Index</a>
       <a href="map.html" class="nav-link">Map</a>
       <a href="report.html" class="nav-link">Report</a>
       <a href="tables.html" class="nav-link">Tables and Graphs</a>
-      <button onclick="toggleTheme()" class="btn-action" id="theme-toggle-btn">Theme: Light</button>
-      <button onclick="window.print()" class="btn-action">Export (PDF)</button>
+      <button type="button" onclick="toggleTheme()" class="btn-action" id="theme-toggle-btn" aria-pressed="false">Theme: Light</button>
+      <button type="button" onclick="window.print()" class="btn-action">Export (PDF)</button>
     </div>
   </nav>
 
@@ -585,23 +551,25 @@ html_content = f"""<!DOCTYPE html>
 
   <script>
     // Theme Management
-    function safeGetStorage(key) {{
-      try {{ return localStorage.getItem(key); }} catch (_) {{ return null; }}
-    }}
-    function safeSetStorage(key, val) {{
-      try {{ localStorage.setItem(key, val); }} catch (_) {{}}
-    }}
+{safe_storage_js}
 
-    let currentTheme = 'light';
-    const savedTheme = safeGetStorage('dc_map_theme');
-    if (savedTheme === 'dark' || savedTheme === 'light') {{
-      currentTheme = savedTheme;
-    }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
-      currentTheme = 'dark';
+    let currentTheme = document.documentElement.getAttribute('data-theme');
+    if (currentTheme !== 'dark' && currentTheme !== 'light') {{
+      const savedTheme = safeGetStorage('dc_map_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {{
+        currentTheme = savedTheme;
+      }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
+        currentTheme = 'dark';
+      }} else {{
+        currentTheme = 'light';
+      }}
+      document.documentElement.setAttribute('data-theme', currentTheme);
     }}
-    document.documentElement.setAttribute('data-theme', currentTheme);
     const themeBtn = document.getElementById('theme-toggle-btn');
-    if (themeBtn) themeBtn.innerText = currentTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+    if (themeBtn) {{
+      themeBtn.innerText = currentTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      themeBtn.setAttribute('aria-pressed', String(currentTheme === 'dark'));
+    }}
 
     function toggleTheme() {{
       const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -613,18 +581,21 @@ html_content = f"""<!DOCTYPE html>
       document.documentElement.setAttribute('data-theme', theme);
       safeSetStorage('dc_map_theme', theme);
       const btn = document.getElementById('theme-toggle-btn');
-      if (btn) btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      if (btn) {{
+        btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+        btn.setAttribute('aria-pressed', String(theme === 'dark'));
+      }}
     }}
   </script>
 </body>
 </html>
 """
 
-out_index = os.path.join(BASE_DIR, 'index.html')
-with open(out_index, 'w', encoding='utf-8') as f:
-    f.write(html_content)
+    out_index = os.path.join(BASE_DIR, 'index.html')
+    atomic_write_text(out_index, html_content)
 
-print(f"Successfully compiled Project Hub: {out_index}")
+    print(f"Successfully compiled Project Hub: {out_index}")
+
 
 if __name__ == '__main__':
-    pass
+    main()

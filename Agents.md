@@ -42,10 +42,9 @@ This document codifies development standards, operational conventions, and archi
   - **Light Mode**: Uses native `stamen_toner` tiles (`tiles/light/{z}/{x}/{y}.png`).
   - **Dark Mode**: Uses native `stamen_toner_blacklite` tiles (`tiles/blacklite/{z}/{x}/{y}.png`).
   - Tiles are strictly subsetted to the District of Columbia boundary polygon for Zooms 11 through 17 (4,567 tiles per variant, maxNativeZoom: 17, maxZoom: 17), eliminating blurriness when zoomed in.
-- **Dual Representation DPW Route Overlays**:
-  - **Catchment Polygons**: `Trash Routes (polygon)` and `Recycling Routes (polygon)` representing broad geographic collection zones.
-  - **Street Network Alignment Lines**: `Trash Routes (line)` and `Recycling Routes (line)` derived from 105,894 collection points in the DC Open Data Trash and Recycling Collection Points GIS dataset, clustered by street corridor and simplified via Ramer-Douglas-Peucker (RDP).
-  - Selecting any route (polygon or line) populates complete operational intelligence in the Inspector Panel (180d/30d metrics, repeat rate, unique addresses, density, schedule, and neighborhood/ANC breakdown).
+- **Route Overlays**:
+  - **Catchment Polygons**: `Trash Routes` and `Recycling Routes` polygons (`dc_trash_routes.geojson` and `dc_recycle_routes.geojson`) representing official DPW geographic collection zones. (Deprecated collection-point street alignment lines have been retired.)
+  - Selecting any route populates complete operational intelligence in the Inspector Panel (180d/30d metrics, repeat rate, unique addresses, density, schedule, and neighborhood/ANC breakdown).
 - **Single-Hue Relative Intensity Color Ramps**:
   - Choropleth fills must use single-hue intensity gradients (light tint to deep dark shade) rather than multi-hue spectral scales:
     - **Trash Stream**: Light red (`#fecaca`) to deep crimson (`#7f1d1d`).
@@ -69,7 +68,6 @@ This document codifies development standards, operational conventions, and archi
   - `Chart.js` (v4.4.1): Charting library (`assets/vendor/chartjs/`)
   - `jsPDF` (v2.5.1): Client-side PDF generation (`assets/vendor/jspdf/`)
   - `html2canvas` (v1.4.1): Canvas capture for static exports (`assets/vendor/html2canvas/`)
-  - `jsPDF-AutoTable` (v3.8.2): Table formatting for PDF exports (`assets/vendor/jspdf-autotable/`)
 - **Maintenance**: Automated agents or maintainers updating these libraries in future revisions must verify compatibility, test offline loading, and record version bumps in this document.
 
 ---
@@ -108,26 +106,27 @@ This document codifies development standards, operational conventions, and archi
 
 ## 8. Application Architecture
 
-The repository serves three dedicated applications without backward-compatibility bloat:
-1. `index.html`: Central portal and executive hub displaying citywide KPIs and directing users to the map and report.
-2. `map.html`: Dedicated, full-viewport interactive map explorer with cascading Ward/ANC/SMD filters, period toggle, and contextual SMD export.
-3. `report.html`: Dedicated operational report with hierarchical Ward, ANC, and SMD sections plus DPW route performance analysis and searchable matrix.
+The repository serves four dedicated applications plus modular externalized assets:
+1. `index.html`: Central portal and executive hub displaying citywide KPIs and directing users to the map, report, and tables.
+2. `map.html`: Dedicated, full-viewport interactive map explorer backed by external `assets/css/map.css` and `assets/js/map.js`, cascading Ward/ANC/SMD filters, period toggle, route overlays, and contextual exports.
+3. `report.html`: Dedicated operational report with narrative investigation, live-templated 180-day figures, and recommendations.
+4. `tables.html`: Interactive Ward, ANC, Scheduled Collection Day, and Route scatter charts alongside sortable/filterable tables and CSV/PDF exports.
 
-Legacy duplicate files (`dc_missed_collection_map.html` and `routes.html`) are deprecated and deleted.
+Legacy duplicate files (`dc_missed_collection_map.html`, `routes.html`, and deprecated route line GeoJSONs) have been removed.
 
 ---
 
-## 9. Shared Storage & Data Pipeline
+## 9. Shared Storage, Code & Automated Tests
 
-- **Shared Warehouse & Boundaries**: 311 missed-collection records (`S0441`, `S0321`) and DC Ward/SMD boundary GeoJSONs (`dc_wards.geojson`, `dc_smds.geojson`) are sourced from the sibling `dc-311-sentinel` repository (`data/warehouse.duckdb` via `scripts/sentinel_source.py`, configurable with `SENTINEL_DIR`) rather than stored redundantly in this repository.
+- **Shared Package & Warehouse (`dc-311-sentinel`)**: 311 missed-collection records (`S0441`, `S0321`), DC Ward/SMD boundary GeoJSONs (`dc_wards.geojson`, `dc_smds.geojson`), and shared `dc_shared/` modules (`io_utils`, `spatial_utils`, `config`, `ui_helpers`, `deploy`) are loaded from sibling `../dc-311-sentinel` via `scripts/sentinel_source.py` (configurable via `SENTINEL_DIR`).
 - **Dependencies**: Pipeline scripts rely on the Python 3 standard library plus `duckdb` (`requirements.txt`, matching `dc-311-sentinel`). When run with system `python3`, `scripts/sentinel_source.py` can also re-exec under `../dc-311-sentinel/.venv/bin/python`.
+- **Verification & Tests**: Run `python3 -m unittest discover -s tests -v` and `python3 scripts/verify_route_tooltips.py` to verify spatial calculations, route stats/areas, Chart 3 parity, UI/CSS integrity, and zero-emoji compliance.
 
 ---
 
-## 10. Automated Issue Triage & Planning Protocol
+## 10. Opt-In Production Deployment
 
-- **Issue Pickup Rule**: When an issue is picked up, analyze the requirements, draft an implementation plan, and post it as a comment on that specific GitHub issue. Then, pause execution and wait for a reply.
-- **Approval Gate**: Do not begin code implementation until an explicit approval comment is posted on the issue thread.
+- `scripts/update_pipeline.py --deploy` explicitly updates sibling `zach-online` metadata and triggers Wrangler deployment (requires `CLOUDFLARE_ACCOUNT_ID` in the environment; default runs never deploy).
 
 ---
 
