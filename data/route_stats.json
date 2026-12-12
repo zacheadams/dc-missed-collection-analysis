@@ -3,8 +3,8 @@
     "period": "180 Days Rolling Window",
     "trash_routes_count": 103,
     "recycle_routes_count": 120,
-    "trash_requests_matched": 10801,
-    "recycle_requests_matched": 4421
+    "trash_requests_matched": 10799,
+    "recycle_requests_matched": 4418
   },
   "trash_routes": [
     {
@@ -369,15 +369,15 @@
         "Sunday": 1
       },
       "metrics_30d": {
-        "total": 23,
-        "unique_addrs": 16,
-        "repeat_addrs": 4,
+        "total": 21,
+        "unique_addrs": 15,
+        "repeat_addrs": 3,
         "single_addrs": 12,
-        "repeat_rate": 25.0,
-        "req_per_addr": 1.44,
+        "repeat_rate": 20.0,
+        "req_per_addr": 1.4,
         "days_count": {
           "Friday": 4,
-          "Thursday": 4,
+          "Thursday": 2,
           "Wednesday": 5,
           "Tuesday": 6,
           "Saturday": 2,
@@ -413,17 +413,16 @@
         "Sunday": 1
       },
       "metrics_30d": {
-        "total": 9,
-        "unique_addrs": 9,
+        "total": 8,
+        "unique_addrs": 8,
         "repeat_addrs": 0,
-        "single_addrs": 9,
+        "single_addrs": 8,
         "repeat_rate": 0.0,
         "req_per_addr": 1.0,
         "days_count": {
           "Tuesday": 5,
           "Saturday": 2,
-          "Friday": 1,
-          "Thursday": 1
+          "Friday": 1
         }
       }
     },
@@ -484,14 +483,14 @@
       "neighborhoods": "Dupont Circle, Connecticut Avenue/K Street, Kalorama Heights",
       "ancs": "ANC 1B, 1C, 2B",
       "area_desc": "Ward 2 / Ward 1 \u2022 Dupont Circle, Connecticut Avenue/K Street, Kalorama Heights (ANC 1B, 1C, 2B)",
-      "total": 370,
-      "unique_addrs": 191,
+      "total": 371,
+      "unique_addrs": 192,
       "repeat_addrs": 72,
-      "single_addrs": 119,
-      "repeat_rate": 37.7,
-      "req_per_addr": 1.94,
+      "single_addrs": 120,
+      "repeat_rate": 37.5,
+      "req_per_addr": 1.93,
       "days_count": {
-        "Saturday": 34,
+        "Saturday": 35,
         "Friday": 68,
         "Thursday": 22,
         "Wednesday": 68,
@@ -500,14 +499,14 @@
         "Sunday": 22
       },
       "metrics_30d": {
-        "total": 62,
-        "unique_addrs": 52,
+        "total": 63,
+        "unique_addrs": 53,
         "repeat_addrs": 7,
-        "single_addrs": 45,
-        "repeat_rate": 13.5,
+        "single_addrs": 46,
+        "repeat_rate": 13.2,
         "req_per_addr": 1.19,
         "days_count": {
-          "Saturday": 9,
+          "Saturday": 10,
           "Friday": 17,
           "Thursday": 5,
           "Wednesday": 9,
@@ -942,15 +941,15 @@
       "neighborhoods": "Union Station, Stanton Park, Kingman Park",
       "ancs": "ANC 6C",
       "area_desc": "Ward 6 \u2022 Union Station, Stanton Park, Kingman Park (ANC 6C)",
-      "total": 111,
-      "unique_addrs": 82,
+      "total": 110,
+      "unique_addrs": 81,
       "repeat_addrs": 17,
-      "single_addrs": 65,
-      "repeat_rate": 20.7,
-      "req_per_addr": 1.35,
+      "single_addrs": 64,
+      "repeat_rate": 21.0,
+      "req_per_addr": 1.36,
       "days_count": {
         "Thursday": 42,
-        "Monday": 36,
+        "Monday": 35,
         "Friday": 21,
         "Tuesday": 8,
         "Sunday": 1,
@@ -983,18 +982,18 @@
       "neighborhoods": "Union Station, Stanton Park, Kingman Park",
       "ancs": "ANC 6A, 6C",
       "area_desc": "Ward 6 \u2022 Union Station, Stanton Park, Kingman Park (ANC 6A, 6C)",
-      "total": 86,
-      "unique_addrs": 60,
+      "total": 85,
+      "unique_addrs": 59,
       "repeat_addrs": 13,
-      "single_addrs": 47,
-      "repeat_rate": 21.7,
-      "req_per_addr": 1.43,
+      "single_addrs": 46,
+      "repeat_rate": 22.0,
+      "req_per_addr": 1.44,
       "days_count": {
         "Thursday": 24,
         "Tuesday": 16,
         "Friday": 17,
         "Wednesday": 4,
-        "Monday": 23,
+        "Monday": 22,
         "Sunday": 1,
         "Saturday": 1
       },
@@ -1626,14 +1625,14 @@
       "neighborhoods": "Hawthorne, Barnaby Woods, Chevy Chase",
       "ancs": "ANC 3D, 3F, 3/4G",
       "area_desc": "Ward 3 / Ward 4 \u2022 Hawthorne, Barnaby Woods, Chevy Chase (ANC 3D, 3F, 3/4G)",
-      "total": 209,
+      "total": 207,
       "unique_addrs": 135,
-      "repeat_addrs": 43,
-      "single_addrs": 92,
-      "repeat_rate": 31.9,
-      "req_per_addr": 1.55,
+      "repeat_addrs": 41,
+      "single_addrs": 94,
+      "repeat_rate": 30.4,
+      "req_per_addr": 1.53,
       "days_count": {
-        "Monday": 76,
+        "Monday": 74,
         "Thursday": 36,
         "Saturday": 6,
         "Friday": 21,
@@ -2137,15 +2136,15 @@
         "Monday": 38
       },
       "metrics_30d": {
-        "total": 25,
-        "unique_addrs": 18,
+        "total": 24,
+        "unique_addrs": 17,
         "repeat_addrs": 6,
-        "single_addrs": 12,
-        "repeat_rate": 33.3,
-        "req_per_addr": 1.39,
+        "single_addrs": 11,
+        "repeat_rate": 35.3,
+        "req_per_addr": 1.41,
         "days_count": {
           "Friday": 8,
-          "Thursday": 9,
+          "Thursday": 8,
           "Wednesday": 2,
           "Tuesday": 3,
           "Sunday": 2,
@@ -2755,18 +2754,17 @@
         "Sunday": 1
       },
       "metrics_30d": {
-        "total": 9,
+        "total": 8,
         "unique_addrs": 8,
-        "repeat_addrs": 1,
-        "single_addrs": 7,
-        "repeat_rate": 12.5,
-        "req_per_addr": 1.12,
+        "repeat_addrs": 0,
+        "single_addrs": 8,
+        "repeat_rate": 0.0,
+        "req_per_addr": 1.0,
         "days_count": {
           "Friday": 3,
           "Wednesday": 2,
           "Tuesday": 2,
-          "Monday": 1,
-          "Thursday": 1
+          "Monday": 1
         }
       }
     },
@@ -3033,28 +3031,29 @@
       "neighborhoods": "Brookland, Brentwood, Langdon",
       "ancs": "ANC 5B",
       "area_desc": "Ward 5 \u2022 Brookland, Brentwood, Langdon (ANC 5B)",
-      "total": 85,
+      "total": 86,
       "unique_addrs": 58,
-      "repeat_addrs": 17,
-      "single_addrs": 41,
-      "repeat_rate": 29.3,
-      "req_per_addr": 1.47,
+      "repeat_addrs": 18,
+      "single_addrs": 40,
+      "repeat_rate": 31.0,
+      "req_per_addr": 1.48,
       "days_count": {
+        "Saturday": 4,
         "Thursday": 22,
         "Wednesday": 46,
         "Tuesday": 4,
         "Friday": 7,
-        "Monday": 3,
-        "Saturday": 3
+        "Monday": 3
       },
       "metrics_30d": {
-        "total": 6,
-        "unique_addrs": 5,
+        "total": 7,
+        "unique_addrs": 6,
         "repeat_addrs": 1,
-        "single_addrs": 4,
-        "repeat_rate": 20.0,
-        "req_per_addr": 1.2,
+        "single_addrs": 5,
+        "repeat_rate": 16.7,
+        "req_per_addr": 1.17,
         "days_count": {
+          "Saturday": 1,
           "Thursday": 2,
           "Wednesday": 3,
           "Tuesday": 1
@@ -3088,16 +3087,15 @@
         "Tuesday": 3
       },
       "metrics_30d": {
-        "total": 8,
+        "total": 7,
         "unique_addrs": 7,
-        "repeat_addrs": 1,
-        "single_addrs": 6,
-        "repeat_rate": 14.3,
-        "req_per_addr": 1.14,
+        "repeat_addrs": 0,
+        "single_addrs": 7,
+        "repeat_rate": 0.0,
+        "req_per_addr": 1.0,
         "days_count": {
           "Friday": 4,
-          "Wednesday": 3,
-          "Thursday": 1
+          "Wednesday": 3
         }
       }
     },
@@ -3166,15 +3164,15 @@
         "Tuesday": 1
       },
       "metrics_30d": {
-        "total": 14,
-        "unique_addrs": 13,
+        "total": 13,
+        "unique_addrs": 12,
         "repeat_addrs": 0,
-        "single_addrs": 13,
+        "single_addrs": 12,
         "repeat_rate": 0.0,
         "req_per_addr": 1.08,
         "days_count": {
           "Friday": 4,
-          "Thursday": 3,
+          "Thursday": 2,
           "Wednesday": 6,
           "Saturday": 1
         }
@@ -3420,17 +3418,16 @@
         "Sunday": 2
       },
       "metrics_30d": {
-        "total": 8,
-        "unique_addrs": 7,
+        "total": 7,
+        "unique_addrs": 6,
         "repeat_addrs": 1,
-        "single_addrs": 6,
-        "repeat_rate": 14.3,
-        "req_per_addr": 1.14,
+        "single_addrs": 5,
+        "repeat_rate": 16.7,
+        "req_per_addr": 1.17,
         "days_count": {
           "Tuesday": 5,
           "Wednesday": 1,
-          "Friday": 1,
-          "Thursday": 1
+          "Friday": 1
         }
       }
     },
@@ -4996,18 +4993,18 @@
       "neighborhoods": "Hawthorne, Barnaby Woods, Chevy Chase",
       "ancs": "ANC 3/4G",
       "area_desc": "Ward 3 / Ward 4 \u2022 Hawthorne, Barnaby Woods, Chevy Chase (ANC 3/4G)",
-      "total": 78,
-      "unique_addrs": 46,
+      "total": 77,
+      "unique_addrs": 45,
       "repeat_addrs": 16,
-      "single_addrs": 30,
-      "repeat_rate": 34.8,
-      "req_per_addr": 1.7,
+      "single_addrs": 29,
+      "repeat_rate": 35.6,
+      "req_per_addr": 1.71,
       "days_count": {
         "Tuesday": 29,
         "Thursday": 8,
         "Friday": 4,
         "Wednesday": 14,
-        "Monday": 22,
+        "Monday": 21,
         "Sunday": 1
       },
       "metrics_30d": {
@@ -5149,16 +5146,16 @@
       "neighborhoods": "Friendship Heights, American University Park, Tenleytown",
       "ancs": "ANC 3D, 3E",
       "area_desc": "Ward 3 \u2022 Friendship Heights, American University Park, Tenleytown (ANC 3D, 3E)",
-      "total": 37,
+      "total": 36,
       "unique_addrs": 28,
-      "repeat_addrs": 7,
-      "single_addrs": 21,
-      "repeat_rate": 25.0,
-      "req_per_addr": 1.32,
+      "repeat_addrs": 6,
+      "single_addrs": 22,
+      "repeat_rate": 21.4,
+      "req_per_addr": 1.29,
       "days_count": {
         "Sunday": 7,
         "Friday": 5,
-        "Monday": 8,
+        "Monday": 7,
         "Saturday": 8,
         "Thursday": 6,
         "Tuesday": 3
@@ -5300,14 +5297,14 @@
       "neighborhoods": "Cleveland Park, Woodley Park, Massachusetts Avenue Heights",
       "ancs": "ANC 3A, 3C, 3F",
       "area_desc": "Ward 3 \u2022 Cleveland Park, Woodley Park, Massachusetts Avenue Heights (ANC 3A, 3C, 3F)",
-      "total": 28,
+      "total": 27,
       "unique_addrs": 25,
-      "repeat_addrs": 3,
-      "single_addrs": 22,
-      "repeat_rate": 12.0,
-      "req_per_addr": 1.12,
+      "repeat_addrs": 2,
+      "single_addrs": 23,
+      "repeat_rate": 8.0,
+      "req_per_addr": 1.08,
       "days_count": {
-        "Monday": 12,
+        "Monday": 11,
         "Tuesday": 9,
         "Thursday": 4,
         "Friday": 1,
