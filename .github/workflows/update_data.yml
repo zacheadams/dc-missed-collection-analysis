@@ -50,6 +50,7 @@ jobs:
         run: |
           python scripts/fetch_boundaries.py
           python scripts/fetch_311_data.py
+          python scripts/fetch_weather.py
           python scripts/build_warehouse.py
 
       - name: Run missed-collections pipeline
