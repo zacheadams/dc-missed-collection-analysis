@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-Precomputes spatial intersections mapping DPW routes to wards, neighborhoods, and ANCs.
-Combines polygon geometries with street-level collection point boundaries for ground-truth accuracy.
+Precomputes spatial intersections mapping DPW routes to wards, neighborhoods, and ANCs
+from official DPW route polygons.
 Generates data/route_areas.json.
 
 Strict standards:
 - Strictly zero emojis across code, logs, and outputs
-- Zero third-party pip dependencies (standard library only)
 """
 
 import json
@@ -14,11 +13,13 @@ import math
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import re
 from collections import defaultdict, Counter
 
-from spatial_utils import is_point_in_ring, is_point_in_poly, get_poly_rings_list, get_bbox, anc_sort_key
-from sentinel_source import get_boundary_path
+from spatial_utils import is_point_in_poly, get_poly_rings_list, get_bbox, anc_sort_key
+from sentinel_source import ensure_shared_package, get_boundary_path
+
+ensure_shared_package()
+from dc_shared.io_utils import atomic_write_json
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -173,11 +174,14 @@ def compute_route_areas():
 
         anc_wards = set()
         for a in sorted_ancs:
-            if a and a[0].isdigit():
-                anc_wards.add(a[0])
-            elif a.startswith('3/4G'):
+            if a.startswith('3/4G'):
                 anc_wards.add('3')
                 anc_wards.add('4')
+            elif a == '8F':
+                anc_wards.add('6')
+                anc_wards.add('8')
+            elif a and a[0].isdigit():
+                anc_wards.add(a[0])
 
         top_ward = f"Ward {grid_wards.most_common(1)[0][0]}" if grid_wards else "District-Wide"
         if len(grid_wards) > 1:
@@ -200,55 +204,6 @@ def compute_route_areas():
             'area_sq_mi': feat_list_area_sq_mi(feat_list)
         }
 
-    # Load pre-annotated line geometries or existing route_areas if available
-    trash_lines_path = os.path.join(BASE_DIR, 'data/dc_trash_routes_lines.geojson')
-    rec_lines_path = os.path.join(BASE_DIR, 'data/dc_recycle_routes_lines.geojson')
-    out_path = os.path.join(BASE_DIR, 'data/route_areas.json')
-
-    existing_ra = {}
-    if os.path.exists(out_path):
-        try:
-            with open(out_path, 'r', encoding='utf-8') as f:
-                existing_ra = json.load(f)
-        except Exception:
-            existing_ra = {}
-
-    trash_line_entries = dict(existing_ra.get('trash_lines', {}))
-    if os.path.exists(trash_lines_path):
-        with open(trash_lines_path, 'r', encoding='utf-8') as f:
-            tl_data = json.load(f)
-        for feat in tl_data.get('features', []):
-            p = feat.get('properties', {})
-            rid = p.get('route')
-            if rid:
-                raw_a = [x.strip() for x in p.get('ancs', '').replace('ANC', '').split(',') if x.strip()]
-                sorted_a = 'ANC ' + ', '.join(sorted(raw_a, key=anc_sort_key)) if raw_a else ''
-                trash_line_entries[rid] = {
-                    'ward': p.get('ward', ''),
-                    'neighborhoods': p.get('neighborhoods', ''),
-                    'ancs': sorted_a,
-                    'area_desc': p.get('area_desc', ''),
-                    'area_sq_mi': p.get('area_sq_mi', 0.0)
-                }
-
-    rec_line_entries = dict(existing_ra.get('recycle_lines', {}))
-    if os.path.exists(rec_lines_path):
-        with open(rec_lines_path, 'r', encoding='utf-8') as f:
-            rl_data = json.load(f)
-        for feat in rl_data.get('features', []):
-            p = feat.get('properties', {})
-            rid = p.get('route')
-            if rid:
-                raw_a = [x.strip() for x in p.get('ancs', '').replace('ANC', '').split(',') if x.strip()]
-                sorted_a = 'ANC ' + ', '.join(sorted(raw_a, key=anc_sort_key)) if raw_a else ''
-                rec_line_entries[rid] = {
-                    'ward': p.get('ward', ''),
-                    'neighborhoods': p.get('neighborhoods', ''),
-                    'ancs': sorted_a,
-                    'area_desc': p.get('area_desc', ''),
-                    'area_sq_mi': p.get('area_sq_mi', 0.0)
-                }
-
     # Group polygon features by Route ID
     trash_groups = defaultdict(list)
     for f in trash_geo['features']:
@@ -266,30 +221,15 @@ def compute_route_areas():
     for rid, feats in recycle_groups.items():
         recycle_poly_areas[rid] = analyze_polygon_features(feats)
 
-    # For backward-compatible unified lookups, combine line and polygon entries
-    # Polygon entries take strict precedence for polygon route IDs
-    trash_merged = dict(trash_line_entries)
-    trash_merged.update(trash_poly_areas)
-
-    recycle_merged = dict(rec_line_entries)
-    for lid, entry in list(recycle_merged.items()):
-        alt_id = lid[1:] if lid.startswith('R') else f"R{lid}"
-        if alt_id not in recycle_merged:
-            recycle_merged[alt_id] = entry
-    recycle_merged.update(recycle_poly_areas)
-
     output = {
         'trash_routes': trash_poly_areas,
         'recycle_routes': recycle_poly_areas,
-        'trash_lines': trash_line_entries,
-        'recycle_lines': rec_line_entries,
-        'trash': trash_merged,
-        'recycle': recycle_merged
+        'trash': dict(trash_poly_areas),
+        'recycle': dict(recycle_poly_areas),
     }
 
     out_path = os.path.join(BASE_DIR, 'data/route_areas.json')
-    with open(out_path, 'w', encoding='utf-8') as f:
-        json.dump(output, f, indent=2)
+    atomic_write_json(out_path, output, indent=2)
 
     print(f"Generated data/route_areas.json: {len(trash_poly_areas)} trash routes, {len(recycle_poly_areas)} recycle routes")
     return output

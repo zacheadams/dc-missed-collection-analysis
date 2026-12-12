@@ -17,10 +17,28 @@ Strictly adheres to:
 - Offline operation via local vendored assets in assets/vendor/
 """
 
+import json
 import os
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NY_TZ = ZoneInfo('America/New_York')
+
+addr_stats_path = os.path.join(BASE_DIR, 'data', 'smd_address_stats.json')
+if os.path.exists(addr_stats_path):
+    with open(addr_stats_path, 'r', encoding='utf-8') as f:
+        _addr_stats = json.load(f)
+else:
+    _addr_stats = {'citywide': {}, 'wards': {}}
+
+_cw = _addr_stats.get('citywide', {})
+_wards_map = _addr_stats.get('wards', {})
+_cw_unique = f"{_cw.get('unique_addresses', 0):,}"
+_cw_total = f"{_cw.get('total_requests', 0):,}"
+_cw_trash = f"{sum(w.get('trash', 0) for w in _wards_map.values()):,}"
+_cw_rec = f"{sum(w.get('recycling', 0) for w in _wards_map.values()):,}"
+_cw_rep_pct = f"{_cw.get('repeat_rate', 0.0):.1f}%"
 
 # HTML Template
 html_content = f"""<!DOCTYPE html>
@@ -405,7 +423,7 @@ html_content = f"""<!DOCTYPE html>
         <li>The frequency of 311 missed collection requests, both over the last 180 days (default) and the last 30 days. This 6-month period notably falls entirely after the <a href="https://51st.news/dc-spent-67-million-cleaning-up-after-januarys-snowstorm/" target="_blank" rel="noopener">Snowcrete debacle</a> and the March 4th DPW Performance Oversight Hearing (<a href="https://video.oct.dc.gov/VOD/DCC/2026_03/03_04_26_PubWorks.html" target="_blank" rel="noopener">VOD</a> + <a href="https://github.com/user-attachments/files/32541391/dpw.responses.to.performance.oversight.questions.pdf" target="_blank" rel="noopener">written responses</a>). If you toggle this off, it dissolves the city divisions.</li>
         <li>You can see “combined” 311 requests (default) or subset to <span class="kw-trash">trash</span> or <span class="kw-recycle">recycling</span>.</li>
         <li>The updated route maps, not easily readable from DPW or other DC sites, are included as polygons. I recommend toggling the 311 requests layer off when viewing this.</li>
-        <li>The older route maps, derived from <a href="https://opendata.dc.gov/datasets/DCGIS::trash-and-recycling-collection-points" target="_blank" rel="noopener">collection points</a> last updated over 2 years ago, were included as lines (read: squiggles), but after confirming the updated route maps, I have deprecated their access.</li>
+        <li>Older street-line route approximations derived from <a href="https://opendata.dc.gov/datasets/DCGIS::trash-and-recycling-collection-points" target="_blank" rel="noopener">collection points</a> have been retired in favor of the authoritative DPW route polygons.</li>
       </ul>
 
       <h3>Limitations</h3>
@@ -418,7 +436,7 @@ html_content = f"""<!DOCTYPE html>
 
       <h3>District- and Ward-level Takeaways</h3>
 
-      <p>DPW services <a href="https://washingtonian.com/2023/04/21/dcs-new-curbside-composting-program-everything-you-need-to-know/" target="_blank" rel="noopener">over 100,000 households</a> (~105k at last count). Of them, ~6,000 requests missed <span class="kw-trash">trash</span> or <span class="kw-recycle">recycling</span> pickup service in the last 6 months, a total of ~11,000 times (~8,000 <span class="kw-trash">trash</span> and ~3,300 <span class="kw-recycle">recycling</span>). ~1 in 4 households who reported a missed collection in the last 6 months reported another. Many reported numerous times. Wards 7, 5, and especially 4, had the most tickets filed. All Wards, by law, have about the same number of people, though they don’t have the same number of DPW-served addresses. Ward 1 has the highest rate of misses per service address count over the time period. Ward 3 the lowest (~1/5th the rate of Ward 1). Ward 4 has the most service addresses and Ward 2 has the fewest.</p>
+      <p>DPW services <a href="https://washingtonian.com/2023/04/21/dcs-new-curbside-composting-program-everything-you-need-to-know/" target="_blank" rel="noopener">over 100,000 households</a> (~105k at last count). Of them, {_cw_unique} unique addresses reported missed <span class="kw-trash">trash</span> or <span class="kw-recycle">recycling</span> pickup service over the last 180 days, a total of {_cw_total} requests ({_cw_trash} <span class="kw-trash">trash</span> and {_cw_rec} <span class="kw-recycle">recycling</span>). {_cw_rep_pct} of households who reported a missed collection in the last 6 months reported another. Many reported numerous times. Wards 7, 5, and especially 4, had the most tickets filed. All Wards, by law, have about the same number of people, though they don’t have the same number of DPW-served addresses. Ward 1 has the highest rate of misses per service address count over the time period. Ward 3 the lowest (~1/5th the rate of Ward 1). Ward 4 has the most service addresses and Ward 2 has the fewest.</p>
 
       <p>Even with Ward 2’s vanishingly few service addresses, ANC 2B appears to have the highest repeat request rate of any ANC for DPW missed collection tickets. SMD 2B08 has the highest repeat request rate within that ANC. You can see how this landed on my radar, and it’s both reassuring and frustrating to see a problem validated by the data.</p>
 
@@ -457,16 +475,23 @@ html_content = f"""<!DOCTYPE html>
 
     <!-- Footer -->
     <footer class="site-footer">
-      <p>Last Updated {datetime.now().strftime('%B %d, %Y')}</p>
+      <p>Last Updated {datetime.now(NY_TZ).strftime('%B %d, %Y')}</p>
     </footer>
 
   </div>
 
   <script>
     // Theme Management
+    function safeGetStorage(key) {{
+      try {{ return localStorage.getItem(key); }} catch (_) {{ return null; }}
+    }}
+    function safeSetStorage(key, val) {{
+      try {{ localStorage.setItem(key, val); }} catch (_) {{}}
+    }}
+
     let currentTheme = 'light';
-    const savedTheme = localStorage.getItem('dc_map_theme');
-    if (savedTheme) {{
+    const savedTheme = safeGetStorage('dc_map_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {{
       currentTheme = savedTheme;
     }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
       currentTheme = 'dark';
@@ -483,7 +508,7 @@ html_content = f"""<!DOCTYPE html>
     function setTheme(theme) {{
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('dc_map_theme', theme);
+      safeSetStorage('dc_map_theme', theme);
       const btn = document.getElementById('theme-toggle-btn');
       if (btn) btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
     }}

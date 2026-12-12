@@ -109,6 +109,9 @@ def parse_half(words, stream, page_no, line_top, issues):
         issues.append(f'p{page_no} y{line_top:.0f} {stream}: no date in {[w["text"] for w in words]}')
         return None
     date_tok = toks.pop(0)
+    if not toks:
+        issues.append(f'p{page_no} y{line_top:.0f} {stream}: missing route token after date')
+        return None
     route_tok = toks.pop(0)
     rec = {
         'date': parse_date(date_tok['text']).isoformat(),
@@ -341,14 +344,16 @@ def main():
     by_stream = Counter(r['trash_or_recycling'] for r in rows)
     rep.append(f'pages parsed: {n_pages}')
     rep.append(f'rows: {len(rows)} ({dict(by_stream)})')
-    trash_rownums = [r['source_row_number'] for r in rows if r['trash_or_recycling'] == 'trash']
-    missing = sorted(set(range(1, max(trash_rownums) + 1)) - set(trash_rownums))
-    rep.append(f'trash source row numbers 1..{max(trash_rownums)}; missing: {missing[:20]}; '
-               f'duplicates: {[k for k, v in Counter(trash_rownums).items() if v > 1][:20]}')
+    trash_rownums = [r['source_row_number'] for r in rows if r['trash_or_recycling'] == 'trash' and r['source_row_number'] is not None]
+    if trash_rownums:
+        missing = sorted(set(range(1, max(trash_rownums) + 1)) - set(trash_rownums))
+        rep.append(f'trash source row numbers 1..{max(trash_rownums)}; missing: {missing[:20]}; '
+                   f'duplicates: {[k for k, v in Counter(trash_rownums).items() if v > 1][:20]}')
     for s in ('trash', 'recycling'):
         ds = sorted({r['date'] for r in rows if r['trash_or_recycling'] == s})
-        rep.append(f'{s}: dates {ds[0]} .. {ds[-1]}, {len(ds)} distinct dates, '
-                   f'{len({r["route_name"] for r in rows if r["trash_or_recycling"] == s})} distinct route_names')
+        if ds:
+            rep.append(f'{s}: dates {ds[0]} .. {ds[-1]}, {len(ds)} distinct dates, '
+                       f'{len({r["route_name"] for r in rows if r["trash_or_recycling"] == s})} distinct route_names')
         rep.append(f'{s}: totals ' + str({f: sum(r[f] for r in rows if r['trash_or_recycling'] == s)
                                           for f in ['employed_count', 'in_total_count'] + NUM_FIELDS[1:]}))
     flags = Counter(fl for r in rows for fl in r['qa_flags'].split('|') if fl)

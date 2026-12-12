@@ -3,14 +3,14 @@
 Downloads and packages Stamen Toner (Light) and Stamen Toner Blacklite (Dark)
 tiles for Washington, DC locally.
 Tiles are strictly subsetted to the District of Columbia boundary polygon
-for Zooms 11 through 15, eliminating runtime external dependencies and Stadia API keys.
+for Zooms 11 through 17, eliminating runtime external dependencies.
 """
 
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spatial_utils import is_point_in_ring, is_point_in_poly, get_poly_rings_list, get_bbox, anc_sort_key
-from sentinel_source import get_boundary_path
+from spatial_utils import is_point_in_ring
+from sentinel_source import ensure_shared_package, get_boundary_path
 import json
 import math
 import time
@@ -18,13 +18,16 @@ import shutil
 import urllib.request
 import concurrent.futures
 
+ensure_shared_package()
+from dc_shared.io_utils import atomic_write_bytes
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TILES_DIR = os.path.join(BASE_DIR, 'tiles')
 LIGHT_DIR = os.path.join(TILES_DIR, 'light')
 BLACKLITE_DIR = os.path.join(TILES_DIR, 'blacklite')
-WARDS_PATH = get_boundary_path('dc_wards.geojson')
 
 PNG_HEADER = b'\x89PNG\r\n\x1a\n'
+PNG_IEND = b'IEND\xaeB`\x82'
 
 def num2deg(xtile, ytile, zoom):
     n = 2.0 ** zoom
@@ -42,7 +45,8 @@ def deg2num(lat_deg, lon_deg, zoom):
 
 
 def load_dc_geometry():
-    with open(WARDS_PATH, 'r', encoding='utf-8') as f:
+    wards_path = get_boundary_path('dc_wards.geojson')
+    with open(wards_path, 'r', encoding='utf-8') as f:
         wards = json.load(f)
 
     all_pts = []
@@ -140,8 +144,8 @@ def verify_tile(path):
         return False
     try:
         with open(path, 'rb') as f:
-            header = f.read(8)
-            return header == PNG_HEADER
+            data = f.read()
+        return data.startswith(PNG_HEADER) and data.endswith(PNG_IEND)
     except Exception:
         return False
 
@@ -181,8 +185,8 @@ def download_set(style_name, target_dir, tiles, verify_only=False):
 
     headers = {
         'User-Agent': 'DCMissedCollectionAnalysis/1.0',
-        'Referer': 'http://localhost:8000/'
     }
+    api_key = os.environ.get('STADIA_API_KEY', '').strip()
 
     import urllib.error
 
@@ -196,15 +200,16 @@ def download_set(style_name, target_dir, tiles, verify_only=False):
             return ('skipped', os.path.getsize(tile_path))
 
         url = f"https://tiles.stadiamaps.com/tiles/{style_name}/{z}/{x}/{y}.png"
+        if api_key:
+            url += f"?api_key={api_key}"
         req = urllib.request.Request(url, headers=headers)
         for attempt in range(5):
             try:
                 time.sleep(0.015)
                 with urllib.request.urlopen(req, timeout=12) as resp:
                     data = resp.read()
-                    if data.startswith(PNG_HEADER):
-                        with open(tile_path, 'wb') as f:
-                            f.write(data)
+                    if data.startswith(PNG_HEADER) and data.endswith(PNG_IEND):
+                        atomic_write_bytes(tile_path, data)
                         return ('downloaded', len(data))
                     else:
                         time.sleep(0.3)
@@ -247,7 +252,7 @@ def main():
     ok_light = download_set('stamen_toner', LIGHT_DIR, tiles, verify_only=verify_flag)
     ok_blacklite = download_set('stamen_toner_blacklite', BLACKLITE_DIR, tiles, verify_only=verify_flag)
 
-    if verify_flag and (not ok_light or not ok_blacklite):
+    if not ok_light or not ok_blacklite:
         sys.exit(1)
 
 if __name__ == '__main__':

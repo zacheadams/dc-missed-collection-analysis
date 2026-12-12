@@ -9,8 +9,11 @@ import json
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spatial_utils import is_point_in_ring, is_point_in_poly, get_poly_rings_list, get_bbox, anc_sort_key
-from sentinel_source import get_boundary_path, load_missed_collection_requests
+from spatial_utils import is_point_in_poly, get_poly_rings_list, get_bbox
+from sentinel_source import ensure_shared_package, get_boundary_path, load_missed_collection_requests
+
+ensure_shared_package()
+from dc_shared.io_utils import atomic_write_json
 from collections import defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -29,20 +32,21 @@ def analyze_repeat_addresses():
     all_sr_data = load_missed_collection_requests()
 
     # Dynamically slice to the rolling 180-day window
-    if all_sr_data:
-        max_dt_ms = max(
-            item.get("attributes", item).get("ADDDATE", 0)
-            for item in all_sr_data
-            if item.get("attributes", item).get("ADDDATE")
-        )
+    valid_add_dates = [
+        item.get("attributes", item).get("ADDDATE")
+        for item in all_sr_data
+        if item.get("attributes", item).get("ADDDATE") is not None
+    ]
+    if valid_add_dates:
+        max_dt_ms = max(valid_add_dates)
         cutoff_180d_ms = max_dt_ms - (180 * 86400 * 1000)
         sr_data = [
             item for item in all_sr_data
-            if item.get("attributes", item).get("ADDDATE", 0) >= cutoff_180d_ms
+            if (item.get("attributes", item).get("ADDDATE") or 0) >= cutoff_180d_ms
         ]
         print(f"Loaded {len(all_sr_data)} total records; sliced {len(sr_data)} records for 180-day SMD repeat analysis.")
     else:
-        sr_data = all_sr_data
+        sr_data = []
 
     smd_cache = []
     for feat in smds_geojson["features"]:
@@ -61,6 +65,7 @@ def analyze_repeat_addresses():
             "trash": 0,
             "recycling": 0,
             "total": 0,
+            "addr_counts": defaultdict(int),
             "addr_dates": defaultdict(set),
             "addr_trash_dates": defaultdict(set),
             "addr_rec_dates": defaultdict(set)
@@ -91,6 +96,7 @@ def analyze_repeat_addresses():
                 for poly_rings in smd["polys"]:
                     if is_point_in_poly(lon, lat, poly_rings):
                         smd["total"] += 1
+                        smd["addr_counts"][addr] += 1
                         smd["addr_dates"][addr].add(date_str)
                         if code == "S0441":
                             smd["trash"] += 1
@@ -125,7 +131,8 @@ def analyze_repeat_addresses():
         repeat_addrs = sum(1 for a, dates in s["addr_dates"].items() if len(dates) >= 2)
         single_addrs = unique_addrs - repeat_addrs
         repeat_rate = round(repeat_addrs / unique_addrs * 100, 1) if unique_addrs > 0 else 0.0
-        repeat_tickets = sum(len(dates) for a, dates in s["addr_dates"].items() if len(dates) >= 2)
+        repeat_tickets = sum(smd_counts for a, smd_counts in s["addr_counts"].items() if len(s["addr_dates"].get(a, set())) >= 2)
+        repeat_days = sum(len(dates) for a, dates in s["addr_dates"].items() if len(dates) >= 2)
         max_days = max([len(dates) for dates in s["addr_dates"].values()]) if s["addr_dates"] else 0
 
         ward_agg[w]["total"] += tot
@@ -148,6 +155,7 @@ def analyze_repeat_addresses():
             "single_addrs": single_addrs,
             "repeat_rate": repeat_rate,
             "repeat_tickets": repeat_tickets,
+            "repeat_days": repeat_days,
             "max_repeat_days": max_days
         })
 
@@ -177,8 +185,7 @@ def analyze_repeat_addresses():
         "smds": smd_results
     }
 
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
+    atomic_write_json(output_path, payload, indent=2)
 
     print(f"Successfully exported address metrics to {output_path}")
 

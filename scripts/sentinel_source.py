@@ -38,6 +38,14 @@ def get_sentinel_python():
     return None
 
 
+def ensure_shared_package():
+    """Ensure dc-311-sentinel root is on sys.path so dc_shared can be imported."""
+    sentinel_dir = get_sentinel_dir()
+    if sentinel_dir not in sys.path:
+        sys.path.insert(0, sentinel_dir)
+    return sentinel_dir
+
+
 def ensure_duckdb_interpreter():
     """
     Ensure duckdb is importable; if not, transparently re-exec using

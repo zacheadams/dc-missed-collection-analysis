@@ -18,6 +18,13 @@ import sys
 import json
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(BASE_DIR, 'scripts'))
+
+from sentinel_source import ensure_shared_package
+ensure_shared_package()
+from dc_shared.config import get_ward_councilmembers
+from dc_shared.ui_helpers import safe_json_for_script
+
 map_data_path = os.path.join(BASE_DIR, 'data', 'dc_map_data_v2.json')
 route_stats_path = os.path.join(BASE_DIR, 'data', 'route_stats.json')
 if not os.path.exists(route_stats_path):
@@ -27,46 +34,10 @@ route_areas_path = os.path.join(BASE_DIR, 'data', 'route_areas.json')
 with open(map_data_path, 'r', encoding='utf-8') as f:
     map_data = json.load(f)
 
-if 'trash_routes_lines' not in map_data:
-    trash_lines_path = os.path.join(BASE_DIR, 'data', 'dc_trash_routes_lines.geojson')
-    if os.path.exists(trash_lines_path):
-        with open(trash_lines_path, 'r', encoding='utf-8') as f:
-            map_data['trash_routes_lines'] = json.load(f)
-
-if 'recycle_routes_lines' not in map_data:
-    rec_lines_path = os.path.join(BASE_DIR, 'data', 'dc_recycle_routes_lines.geojson')
-    if os.path.exists(rec_lines_path):
-        with open(rec_lines_path, 'r', encoding='utf-8') as f:
-            map_data['recycle_routes_lines'] = json.load(f)
-
 route_areas = {}
 if os.path.exists(route_areas_path):
     with open(route_areas_path, 'r', encoding='utf-8') as f:
         route_areas = json.load(f)
-
-# Synchronize polygon route features with latest route_areas data
-has_map_data_changes = False
-for feat in map_data.get('trash_routes', {}).get('features', []):
-    rid = feat.get('properties', {}).get('route_area')
-    if rid and rid in route_areas.get('trash_routes', {}):
-        ra = route_areas['trash_routes'][rid]
-        for prop in ['ward', 'neighborhoods', 'ancs', 'area_desc']:
-            if feat['properties'].get(prop) != ra.get(prop, ''):
-                feat['properties'][prop] = ra.get(prop, '')
-                has_map_data_changes = True
-
-for feat in map_data.get('recycle_routes', {}).get('features', []):
-    rid = feat.get('properties', {}).get('route')
-    if rid and rid in route_areas.get('recycle_routes', {}):
-        ra = route_areas['recycle_routes'][rid]
-        for prop in ['ward', 'neighborhoods', 'ancs', 'area_desc']:
-            if feat['properties'].get(prop) != ra.get(prop, ''):
-                feat['properties'][prop] = ra.get(prop, '')
-                has_map_data_changes = True
-
-if has_map_data_changes:
-    with open(map_data_path, 'w', encoding='utf-8') as f:
-        json.dump(map_data, f, separators=(',', ':'))
 
 with open(route_stats_path, 'r', encoding='utf-8') as f:
     route_stats_raw = json.load(f)
@@ -124,113 +95,10 @@ for r in route_stats_raw.get('recycle_routes', []):
         r_copy['day'] = col_day
     route_stats_lookup['recycle_' + str(aid)] = r_copy
 
-# Incorporate line routes directly into route_stats_lookup with line-specific keys to prevent clobbering polygon stats
-for feat in map_data.get('trash_routes_lines', {}).get('features', []):
-    p = feat.get('properties', {})
-    rid = p.get('route')
-    if rid:
-        pid = p.get('polygon_route_id')
-        p_stats = route_stats_lookup.get('trash_' + str(pid), {})
-        total = p.get('total', p_stats.get('total', 0))
-        area_sq = p.get('area_sq_mi', p_stats.get('area_sq_mi', 0.0))
-        p_m30 = p.get('metrics_30d') or p_stats.get('metrics_30d') or {}
-        m30_total = p_m30.get('total', 0)
-        line_entry = {
-            'route_id': rid,
-            'type': 'Trash',
-            'route_name': f"Trash Route {rid}",
-            'schedule': p.get('day', p_stats.get('schedule', 'Scheduled')),
-            'service_area': p_stats.get('service_area', 'Standard'),
-            'runs_per_week': p_stats.get('runs_per_week', 1),
-            'status': 'Active',
-            'ward': p.get('ward', p_stats.get('ward', '')),
-            'neighborhoods': p.get('neighborhoods', p_stats.get('neighborhoods', '')),
-            'ancs': p.get('ancs', p_stats.get('ancs', '')),
-            'area_desc': p.get('area_desc', p_stats.get('area_desc', '')),
-            'total': total,
-            'unique_addrs': p.get('unique_addrs', p_stats.get('unique_addrs', 0)),
-            'repeat_rate': p.get('repeat_rate', p_stats.get('repeat_rate', 0.0)),
-            'area_sq_mi': area_sq,
-            'density': round(total / area_sq, 1) if area_sq > 0 else 0.0,
-            'metrics_30d': {
-                'total': m30_total,
-                'unique_addrs': p_m30.get('unique_addrs', 0),
-                'repeat_rate': p_m30.get('repeat_rate', 0.0),
-                'density': round(m30_total / area_sq, 1) if area_sq > 0 else 0.0
-            },
-            'point_count': p.get('point_count', 0),
-            'segment_count': p.get('segment_count', 0)
-        }
-        route_stats_lookup['trash_line_' + str(rid)] = line_entry
-        if ('trash_' + str(rid)) not in route_stats_lookup:
-            route_stats_lookup['trash_' + str(rid)] = line_entry
+route_stats_json = safe_json_for_script(route_stats_lookup)
 
-for feat in map_data.get('recycle_routes_lines', {}).get('features', []):
-    p = feat.get('properties', {})
-    rid = p.get('route')
-    if rid:
-        p_stats = route_stats_lookup.get('recycle_' + str(rid), {})
-        total = p.get('total', p_stats.get('total', 0))
-        area_sq = p.get('area_sq_mi', p_stats.get('area_sq_mi', 0.0))
-        p_m30 = p.get('metrics_30d') or p_stats.get('metrics_30d') or {}
-        m30_total = p_m30.get('total', 0)
-        rec_entry = {
-            'route_id': rid,
-            'type': 'Recycling',
-            'route_name': f"Recycling Route {rid}",
-            'schedule': p.get('day', p_stats.get('schedule', 'Scheduled')),
-            'service_area': p_stats.get('service_area', 'Standard'),
-            'runs_per_week': 1,
-            'status': 'Active',
-            'ward': p.get('ward', p_stats.get('ward', '')),
-            'neighborhoods': p.get('neighborhoods', p_stats.get('neighborhoods', '')),
-            'ancs': p.get('ancs', p_stats.get('ancs', '')),
-            'area_desc': p.get('area_desc', p_stats.get('area_desc', '')),
-            'total': total,
-            'unique_addrs': p.get('unique_addrs', p_stats.get('unique_addrs', 0)),
-            'repeat_rate': p.get('repeat_rate', p_stats.get('repeat_rate', 0.0)),
-            'area_sq_mi': area_sq,
-            'density': round(total / area_sq, 1) if area_sq > 0 else 0.0,
-            'metrics_30d': {
-                'total': m30_total,
-                'unique_addrs': p_m30.get('unique_addrs', 0),
-                'repeat_rate': p_m30.get('repeat_rate', 0.0),
-                'density': round(m30_total / area_sq, 1) if area_sq > 0 else 0.0
-            },
-            'point_count': p.get('point_count', 0),
-            'segment_count': p.get('segment_count', 0)
-        }
-        route_stats_lookup['recycle_line_' + str(rid)] = rec_entry
-        if rid.startswith('R'):
-            route_stats_lookup['recycle_line_' + str(rid[1:])] = rec_entry
-        if ('recycle_' + str(rid)) not in route_stats_lookup:
-            route_stats_lookup['recycle_' + str(rid)] = rec_entry
-        if rid.startswith('R') and ('recycle_' + str(rid[1:])) not in route_stats_lookup:
-            route_stats_lookup['recycle_' + str(rid[1:])] = rec_entry
-
-route_stats_json = json.dumps(route_stats_lookup, separators=(',', ':')).replace('</script>', '<\\/script>').replace('<!--', '<\\!--')
-
-ward_council = {
-    1: "Brianne Nadeau",
-    2: "Brooke Pinto",
-    3: "Matthew Frumin",
-    4: "Janeese Lewis George",
-    5: "Zachary Parker",
-    6: "Charles Allen",
-    7: "Wendell Felder",
-    8: "Trayon White, Sr."
-}
-config_path = os.path.join(BASE_DIR, 'data', 'config.json')
-if os.path.exists(config_path):
-    try:
-        with open(config_path, 'r', encoding='utf-8') as f:
-            cfg = json.load(f)
-            if 'ward_councilmembers' in cfg:
-                for k, v in cfg['ward_councilmembers'].items():
-                    ward_council[int(k)] = v
-    except Exception:
-        pass
-ward_council_json = json.dumps(ward_council).replace('</script>', '<\\/script>')
+ward_council = {int(k): v for k, v in get_ward_councilmembers().items()}
+ward_council_json = safe_json_for_script(ward_council)
 
 
 html_page = f'''<!DOCTYPE html>
@@ -1430,13 +1298,18 @@ html_page = f'''<!DOCTYPE html>
     let currentPeriod = '180d';
     let currentTheme = 'light';
 
+    function safeGetStorage(key) {{
+      try {{ return localStorage.getItem(key); }} catch (_) {{ return null; }}
+    }}
+    function safeSetStorage(key, val) {{
+      try {{ localStorage.setItem(key, val); }} catch (_) {{}}
+    }}
+
     const trashRouteById = {{}};
     const recycleRouteById = {{}};
-    const trashLineById = {{}};
-    const recycleLineById = {{}};
     // Determine default theme from localStorage or system prefers-color-scheme
-    const savedTheme = localStorage.getItem('dc_map_theme');
-    if (savedTheme) {{
+    const savedTheme = safeGetStorage('dc_map_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {{
       currentTheme = savedTheme;
     }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
       currentTheme = 'dark';
@@ -1470,9 +1343,6 @@ html_page = f'''<!DOCTYPE html>
 
     map.createPane('routePane');
     map.getPane('routePane').style.zIndex = 420;
-
-    map.createPane('routeLinePane');
-    map.getPane('routeLinePane').style.zIndex = 430;
 
     function getTileUrl(theme) {{
       return theme === 'dark' ? 'tiles/blacklite/{{z}}/{{x}}/{{y}}.png' : 'tiles/light/{{z}}/{{x}}/{{y}}.png';
@@ -1513,8 +1383,6 @@ html_page = f'''<!DOCTYPE html>
     let wardLayer = null;
     let trashRoutesLayer = null;
     let recycleRoutesLayer = null;
-    let trashLinesLayer = null;
-    let recycleLinesLayer = null;
     let wardMaskLayer = null;
     let activeHoverLayer = null;
 
@@ -2044,54 +1912,6 @@ html_page = f'''<!DOCTYPE html>
       }};
     }}
 
-    function getTrashLineStyle() {{
-      const isDark = currentTheme === 'dark';
-      return {{
-        color: isDark ? '#ef4444' : '#dc2626',
-        weight: 3.5,
-        opacity: 0.9,
-        fill: false,
-        lineCap: 'round',
-        lineJoin: 'round'
-      }};
-    }}
-
-    function getTrashLineHoverStyle() {{
-      const isDark = currentTheme === 'dark';
-      return {{
-        color: isDark ? '#fca5a5' : '#991b1b',
-        weight: 5.5,
-        opacity: 1.0,
-        fill: false,
-        lineCap: 'round',
-        lineJoin: 'round'
-      }};
-    }}
-
-    function getRecycleLineStyle() {{
-      const isDark = currentTheme === 'dark';
-      return {{
-        color: isDark ? '#22c55e' : '#16a34a',
-        weight: 3.5,
-        opacity: 0.9,
-        fill: false,
-        lineCap: 'round',
-        lineJoin: 'round'
-      }};
-    }}
-
-    function getRecycleLineHoverStyle() {{
-      const isDark = currentTheme === 'dark';
-      return {{
-        color: isDark ? '#86efac' : '#166534',
-        weight: 5.5,
-        opacity: 1.0,
-        fill: false,
-        lineCap: 'round',
-        lineJoin: 'round'
-      }};
-    }}
-
     let activeHoverRouteLayers = [];
     let activeHoverRouteLayer = null;
     let selectedRouteId = null;
@@ -2104,11 +1924,7 @@ html_page = f'''<!DOCTYPE html>
     function clearRouteSelection() {{
       if (selectedRouteLayers.length > 0) {{
         selectedRouteLayers.forEach(l => {{
-          if (selectedRouteIsLine) {{
-            l.setStyle(selectedRouteStream === 'Trash' ? getTrashLineStyle() : getRecycleLineStyle());
-          }} else {{
-            l.setStyle(selectedRouteStream === 'Trash' ? getTrashRouteStyle() : getRecycleRouteStyle());
-          }}
+          l.setStyle(selectedRouteStream === 'Trash' ? getTrashRouteStyle() : getRecycleRouteStyle());
         }});
         selectedRouteLayers = [];
       }}
@@ -2131,11 +1947,7 @@ html_page = f'''<!DOCTYPE html>
       if (activeHoverRouteLayers.length > 0) {{
         activeHoverRouteLayers.forEach(l => {{
           if (!selectedRouteLayers.includes(l)) {{
-            if (l._isLine) {{
-              l.setStyle(l._isTrash ? getTrashLineStyle() : getRecycleLineStyle());
-            }} else {{
-              l.setStyle(l._isTrash ? getTrashRouteStyle() : getRecycleRouteStyle());
-            }}
+            l.setStyle(l._isTrash ? getTrashRouteStyle() : getRecycleRouteStyle());
           }}
         }});
         activeHoverRouteLayers = [];
@@ -2205,68 +2017,6 @@ html_page = f'''<!DOCTYPE html>
 
       if (combinedBounds && combinedBounds.isValid()) {{
         map.fitBounds(combinedBounds, {{ padding: [50, 50], maxZoom: 15, animate: true, duration: 0.55 }});
-      }}
-
-      updateInspectorRoute(feature.properties, stream);
-    }}
-
-    function selectLineRoute(feature, layer, stream) {{
-      selectedSmdId = null;
-      selectedAncId = null;
-      selectedWardNum = null;
-      updateDropdowns(null, null, null);
-      updateWardMask();
-      if (smdLayer) smdLayer.setStyle(smdStyle);
-
-      clearRouteSelection();
-      clearRouteHover();
-
-      const rId = feature.properties.route;
-      selectedRouteId = rId;
-      selectedRouteStream = stream;
-      selectedRouteType = ' (line)';
-      selectedRouteIsLine = true;
-
-      const lookupDict = stream === 'Trash' ? trashLineById : recycleLineById;
-      const matchingLayers = lookupDict[rId] ? [...lookupDict[rId]] : [];
-      let combinedBounds = null;
-
-      matchingLayers.forEach(l => {{
-        if (l.getBounds) {{
-          const b = l.getBounds();
-          if (b && b.isValid()) {{
-            if (combinedBounds) combinedBounds.extend(b);
-            else combinedBounds = L.latLngBounds(b.getSouthWest(), b.getNorthEast());
-          }}
-        }}
-      }});
-
-      if (matchingLayers.length === 0) {{
-        matchingLayers.push(layer);
-        if (layer.getBounds) combinedBounds = layer.getBounds();
-      }}
-
-      selectedRouteLayers = matchingLayers;
-      selectedRouteLayer = matchingLayers[0];
-
-      const isDark = currentTheme === 'dark';
-      const selColor = stream === 'Trash'
-        ? (isDark ? '#f87171' : '#b91c1c')
-        : (isDark ? '#4ade80' : '#15803d');
-
-      selectedRouteLayers.forEach(l => {{
-        l._isLine = true;
-        l._isTrash = stream === 'Trash';
-        l.setStyle({{
-          color: selColor,
-          weight: 6.5,
-          opacity: 1.0
-        }});
-        if (l.bringToFront) l.bringToFront();
-      }});
-
-      if (combinedBounds && combinedBounds.isValid()) {{
-        map.fitBounds(combinedBounds, {{ padding: [50, 50], maxZoom: 16, animate: true, duration: 0.55 }});
       }}
 
       updateInspectorRoute(feature.properties, stream);
@@ -2371,10 +2121,10 @@ html_page = f'''<!DOCTYPE html>
           ${{ancs ? `<div style="font-size: 11px; color: var(--text-dim); margin-top: 1px;">ANCs: <strong style="color: var(--text-main);">${{escapeHtml(ancs)}}</strong></div>` : ''}}
           <div style="font-size: 11px; color: var(--text-dim); margin-top: 1px;">Collection day: ${{escapeHtml(schedText)}}</div>
           <div style="margin-top: 5px; font-size: 12px; font-weight: 700; color: ${{colorVar}}; border-top: 1px solid rgba(${{borderRgba}},0.25); padding-top: 4px;">
-            ${{m.total.toLocaleString()}} ${{escapeHtml(stream)}} Requests (${{periodTag}})
+            ${{(Number(m.total) || 0).toLocaleString()}} ${{escapeHtml(stream)}} Requests (${{periodTag}})
           </div>
           <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">
-            Repeat Rate: ${{m.repeat_rate != null ? m.repeat_rate + '%' : 'N/A'}} • ${{m.unique_addrs || 0}} unique addresses
+            Repeat Rate: ${{m.repeat_rate != null ? escapeHtml(String(m.repeat_rate)) + '%' : 'N/A'}} • ${{(Number(m.unique_addrs) || 0).toLocaleString()}} unique addresses
           </div>
         `;
       }}
@@ -2482,112 +2232,6 @@ html_page = f'''<!DOCTYPE html>
       }});
     }}
 
-    function handleLineHover(e, layer, isTrash) {{
-      const p = layer.feature && layer.feature.properties;
-      const rId = p.route;
-
-      if (!activeHoverRouteLayers.includes(layer)) {{
-        clearRouteHover();
-
-        const lookupDict = isTrash ? trashLineById : recycleLineById;
-        const matchingLayers = lookupDict[rId] ? [...lookupDict[rId]] : [];
-        if (matchingLayers.length === 0) matchingLayers.push(layer);
-
-        matchingLayers.forEach(l => {{
-          l._isTrash = isTrash;
-          l._isLine = true;
-          if (!selectedRouteLayers.includes(l)) {{
-            l.setStyle(isTrash ? getTrashLineHoverStyle() : getRecycleLineHoverStyle());
-          }}
-        }});
-        activeHoverRouteLayers = matchingLayers;
-        activeHoverRouteLayer = layer;
-        ensureSelectedRoutesOnTop();
-      }}
-
-      const stream = isTrash ? 'Trash' : 'Recycling';
-      const color = isTrash ? 'var(--trash-color)' : 'var(--recycle-color)';
-      const lineStats = ROUTE_STATS[(isTrash ? 'trash_line_' : 'recycle_line_') + p.route] || ROUTE_STATS[(isTrash ? 'trash_' : 'recycle_') + p.route] || {{}};
-      const periodTag = currentPeriod === '30d' ? '30d' : '180d';
-      const m = currentPeriod === '30d' ? (lineStats.metrics_30d || p.metrics_30d || {{}}) : lineStats;
-      const totalReq = (m.total != null ? m.total : (currentPeriod === '30d' ? 0 : (p.total || 0))).toLocaleString();
-      const sched = p.day || 'Scheduled';
-
-      const html = `
-        <div style="font-weight: 800; font-size: 12px; color: ${{color}};">${{escapeHtml(stream)}} Route ${{escapeHtml(p.route)}} (Line)</div>
-        <div style="font-size: 11px; color: var(--text-dim);">${{escapeHtml(p.area_desc || p.neighborhoods || 'Residential Service Corridor')}}</div>
-        ${{p.ancs ? `<div style="font-size: 11px; color: var(--text-dim); margin-top: 1px;">ANCs: <strong style="color: var(--text-main);">${{escapeHtml(formatSortedAncs(p.ancs))}}</strong></div>` : ''}}
-        <div style="font-size: 11px; color: var(--text-dim); margin-top: 1px;">Collection day: ${{escapeHtml(sched)}} • ${{escapeHtml(p.ward || 'DC')}}</div>
-        <div style="margin-top: 5px; font-size: 12px; font-weight: 700; color: ${{color}}; border-top: 1px solid rgba(${{isTrash ? '220,38,38' : '22,163,74'}},0.25); padding-top: 4px;">
-          ${{totalReq}} ${{escapeHtml(stream)}} Requests (${{periodTag}})
-        </div>
-        <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">
-          ${{(p.point_count || 0).toLocaleString()}} Collection Points • ${{(p.segment_count || 0).toLocaleString()}} Street Segments
-        </div>
-      `;
-
-      smdTooltip.setContent(html);
-      smdTooltip.setLatLng(e.latlng);
-      if (!map.hasLayer(smdTooltip)) smdTooltip.openOn(map);
-    }}
-
-    function handleLineMouseout(layer, isTrash) {{
-      clearRouteHover();
-      smdTooltip.close();
-    }}
-
-    function initTrashLinesLayer() {{
-      if (!MAP_DATA.trash_routes_lines) return;
-      trashLinesLayer = L.geoJSON(MAP_DATA.trash_routes_lines, {{
-        pane: 'routeLinePane',
-        style: getTrashLineStyle,
-        onEachFeature: function(feature, layer) {{
-          layer._isLine = true;
-          layer._isTrash = true;
-          const rid = feature.properties.route;
-          if (rid) {{
-            if (!trashLineById[rid]) trashLineById[rid] = [];
-            trashLineById[rid].push(layer);
-          }}
-          layer.on({{
-            mouseover: function(e) {{ handleLineHover(e, layer, true); }},
-            mousemove: function(e) {{ handleLineHover(e, layer, true); }},
-            mouseout: function() {{ handleLineMouseout(layer, true); }},
-            click: function(e) {{
-              if (e && e.originalEvent) L.DomEvent.stopPropagation(e);
-              selectLineRoute(feature, layer, 'Trash');
-            }}
-          }});
-        }}
-      }});
-    }}
-
-    function initRecycleLinesLayer() {{
-      if (!MAP_DATA.recycle_routes_lines) return;
-      recycleLinesLayer = L.geoJSON(MAP_DATA.recycle_routes_lines, {{
-        pane: 'routeLinePane',
-        style: getRecycleLineStyle,
-        onEachFeature: function(feature, layer) {{
-          layer._isLine = true;
-          layer._isTrash = false;
-          const rid = feature.properties.route;
-          if (rid) {{
-            if (!recycleLineById[rid]) recycleLineById[rid] = [];
-            recycleLineById[rid].push(layer);
-          }}
-          layer.on({{
-            mouseover: function(e) {{ handleLineHover(e, layer, false); }},
-            mousemove: function(e) {{ handleLineHover(e, layer, false); }},
-            mouseout: function() {{ handleLineMouseout(layer, false); }},
-            click: function(e) {{
-              if (e && e.originalEvent) L.DomEvent.stopPropagation(e);
-              selectLineRoute(feature, layer, 'Recycling');
-            }}
-          }});
-        }}
-      }});
-    }}
-
     // Citywide Stats Helper
     function getCitywideStats(period) {{
       let total = 0, trash = 0, rec = 0;
@@ -2657,8 +2301,11 @@ html_page = f'''<!DOCTYPE html>
       selectedAncId = ancId;
       selectedSmdId = null;
 
-      const smdInAnc = MAP_DATA.smds.features.find(f => f.properties.anc_id === ancId);
-      if (smdInAnc) selectedWardNum = smdInAnc.properties.ward;
+      const smdsInAnc = MAP_DATA.smds.features.filter(f => f.properties.anc_id === ancId);
+      const ancWards = Array.from(new Set(smdsInAnc.map(f => f.properties.ward).filter(w => w != null)));
+      if (!(selectedWardNum && ancWards.includes(selectedWardNum)) && ancWards.length > 0) {{
+        selectedWardNum = ancWards[0];
+      }}
 
       updateDropdowns(selectedWardNum, selectedAncId, null);
       updateWardMask();
@@ -2784,29 +2431,7 @@ html_page = f'''<!DOCTYPE html>
         return;
       }}
 
-      // Route Search Support (Line routes prioritized if layer active, or polygon routes)
-      if (recycleLinesLayer && map.hasLayer(recycleLinesLayer)) {{
-        let match = null;
-        recycleLinesLayer.eachLayer(l => {{
-          if (l.feature.properties.route.toUpperCase() === q || l.feature.properties.route.toUpperCase() === 'R' + q) match = l;
-        }});
-        if (match) {{
-          selectLineRoute(match.feature, match, 'Recycling');
-          return;
-        }}
-      }}
-
-      if (trashLinesLayer && map.hasLayer(trashLinesLayer)) {{
-        let match = null;
-        trashLinesLayer.eachLayer(l => {{
-          if (l.feature.properties.route.toUpperCase() === q) match = l;
-        }});
-        if (match) {{
-          selectLineRoute(match.feature, match, 'Trash');
-          return;
-        }}
-      }}
-
+      // Route Search Support
       if (recycleRoutesLayer) {{
         let match = null;
         recycleRoutesLayer.eachLayer(l => {{
@@ -2897,12 +2522,13 @@ html_page = f'''<!DOCTYPE html>
         trash += (m ? m.trash : f.properties.trash) || 0;
         rec += (m ? m.recycling : f.properties.recycling) || 0;
       }});
-      const ward = smdsInAnc[0]?.properties.ward;
+      const ancWards = Array.from(new Set(smdsInAnc.map(f => f.properties.ward).filter(w => w != null))).sort((a, b) => a - b);
+      const wardLabel = ancWards.length > 1 ? `Wards ${{ancWards.join(' & ')}}` : `Ward ${{ancWards[0] || ''}}`;
       const cityTot = getCitywideStats(currentPeriod).total;
       const share = cityTot > 0 ? (total / cityTot * 100).toFixed(1) : '0.0';
 
       document.getElementById('insp-title').innerText = `ANC ${{ancId}}`;
-      document.getElementById('insp-sub').innerText = `Ward ${{ward}} • ${{smdsInAnc.length}} Single Member Districts`;
+      document.getElementById('insp-sub').innerText = `${{wardLabel}} • ${{smdsInAnc.length}} Single Member Districts`;
       document.getElementById('insp-lbl-1').innerHTML = '<span class="kw-combined">Combined</span> Requests';
       document.getElementById('insp-stat-total').innerText = total.toLocaleString();
 
@@ -3121,7 +2747,7 @@ html_page = f'''<!DOCTYPE html>
     function setTheme(theme) {{
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('dc_map_theme', theme);
+      safeSetStorage('dc_map_theme', theme);
       document.getElementById('theme-toggle-btn').innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
 
       if (baseTileLayer) {{
@@ -3159,32 +2785,6 @@ html_page = f'''<!DOCTYPE html>
             }});
           }} else {{
             l.setStyle(getRecycleRouteStyle());
-          }}
-        }});
-      }}
-      if (trashLinesLayer) {{
-        trashLinesLayer.eachLayer(l => {{
-          if (selectedRouteLayers.includes(l)) {{
-            l.setStyle({{
-              color: isDark ? '#f87171' : '#b91c1c',
-              weight: 6.5,
-              opacity: 1.0
-            }});
-          }} else {{
-            l.setStyle(getTrashLineStyle());
-          }}
-        }});
-      }}
-      if (recycleLinesLayer) {{
-        recycleLinesLayer.eachLayer(l => {{
-          if (selectedRouteLayers.includes(l)) {{
-            l.setStyle({{
-              color: isDark ? '#4ade80' : '#15803d',
-              weight: 6.5,
-              opacity: 1.0
-            }});
-          }} else {{
-            l.setStyle(getRecycleLineStyle());
           }}
         }});
       }}
@@ -3289,46 +2889,6 @@ html_page = f'''<!DOCTYPE html>
       }}
     }}
 
-    function toggleTrashLines(show) {{
-      if (!trashLinesLayer) initTrashLinesLayer();
-      if (show) {{
-        if (trashLinesLayer && !map.hasLayer(trashLinesLayer)) {{
-          map.addLayer(trashLinesLayer);
-          trashLinesLayer.setStyle(getTrashLineStyle());
-          ensureSelectedRoutesOnTop();
-        }}
-      }} else {{
-        if (trashLinesLayer && map.hasLayer(trashLinesLayer)) {{
-          if (selectedRouteStream === 'Trash' && selectedRouteIsLine) {{
-            clearRouteSelection();
-            updateInspectorCitywide();
-          }}
-          map.removeLayer(trashLinesLayer);
-          clearRouteHover();
-        }}
-      }}
-    }}
-
-    function toggleRecycleLines(show) {{
-      if (!recycleLinesLayer) initRecycleLinesLayer();
-      if (show) {{
-        if (recycleLinesLayer && !map.hasLayer(recycleLinesLayer)) {{
-          map.addLayer(recycleLinesLayer);
-          recycleLinesLayer.setStyle(getRecycleLineStyle());
-          ensureSelectedRoutesOnTop();
-        }}
-      }} else {{
-        if (recycleLinesLayer && map.hasLayer(recycleLinesLayer)) {{
-          if (selectedRouteStream === 'Recycling' && selectedRouteIsLine) {{
-            clearRouteSelection();
-            updateInspectorCitywide();
-          }}
-          map.removeLayer(recycleLinesLayer);
-          clearRouteHover();
-        }}
-      }}
-    }}
-
     function resetToDefault() {{
       selectedWardNum = null;
       selectedAncId = null;
@@ -3356,8 +2916,6 @@ html_page = f'''<!DOCTYPE html>
       if (btnRouteRecycle) btnRouteRecycle.classList.remove('active');
       if (trashRoutesLayer && map.hasLayer(trashRoutesLayer)) map.removeLayer(trashRoutesLayer);
       if (recycleRoutesLayer && map.hasLayer(recycleRoutesLayer)) map.removeLayer(recycleRoutesLayer);
-      if (trashLinesLayer && map.hasLayer(trashLinesLayer)) map.removeLayer(trashLinesLayer);
-      if (recycleLinesLayer && map.hasLayer(recycleLinesLayer)) map.removeLayer(recycleLinesLayer);
 
       map.setView([38.8938, -77.0145], 12, {{ animate: true }});
       updateWardMask();
@@ -3734,8 +3292,6 @@ html_page = f'''<!DOCTYPE html>
       initWardLayer();
       initTrashRoutesLayer();
       initRecycleRoutesLayer();
-      initTrashLinesLayer();
-      initRecycleLinesLayer();
       ensureSvgPatterns();
       updateLegend();
       resetToCitywide();

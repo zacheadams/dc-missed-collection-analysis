@@ -55,16 +55,18 @@ def fetch_weather():
 
     records = {}
     for i, dt in enumerate(dates):
+        tm = t_max[i] if i < len(t_max) else None
+        pr = precip[i] if i < len(precip) else 0.0
         records[dt] = {
             "date": dt,
-            "temp_max_f": t_max[i] if i < len(t_max) else None,
+            "temp_max_f": tm,
             "temp_min_f": t_min[i] if i < len(t_min) else None,
             "temp_mean_f": t_mean[i] if i < len(t_mean) else None,
-            "precipitation_in": precip[i] if i < len(precip) else 0.0,
+            "precipitation_in": pr,
             "precipitation_hours": precip_hrs[i] if i < len(precip_hrs) else 0.0,
-            "is_extreme_heat_90": bool(t_max[i] and t_max[i] >= 90.0),
-            "is_extreme_heat_95": bool(t_max[i] and t_max[i] >= 95.0),
-            "is_heavy_rain": bool(precip[i] and precip[i] >= 0.5),
+            "is_extreme_heat_90": bool(tm is not None and tm >= 90.0),
+            "is_extreme_heat_95": bool(tm is not None and tm >= 95.0),
+            "is_heavy_rain": bool(pr is not None and pr >= 0.5),
         }
 
     os.makedirs(OUT_DIR, exist_ok=True)

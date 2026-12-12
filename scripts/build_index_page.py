@@ -585,9 +585,16 @@ html_content = f"""<!DOCTYPE html>
 
   <script>
     // Theme Management
+    function safeGetStorage(key) {{
+      try {{ return localStorage.getItem(key); }} catch (_) {{ return null; }}
+    }}
+    function safeSetStorage(key, val) {{
+      try {{ localStorage.setItem(key, val); }} catch (_) {{}}
+    }}
+
     let currentTheme = 'light';
-    const savedTheme = localStorage.getItem('dc_map_theme');
-    if (savedTheme) {{
+    const savedTheme = safeGetStorage('dc_map_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {{
       currentTheme = savedTheme;
     }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
       currentTheme = 'dark';
@@ -604,7 +611,7 @@ html_content = f"""<!DOCTYPE html>
     function setTheme(theme) {{
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('dc_map_theme', theme);
+      safeSetStorage('dc_map_theme', theme);
       const btn = document.getElementById('theme-toggle-btn');
       if (btn) btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
     }}

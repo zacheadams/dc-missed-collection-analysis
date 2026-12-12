@@ -22,8 +22,17 @@ import re
 from html import escape
 from collections import defaultdict
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(BASE_DIR, 'scripts'))
+
+from sentinel_source import ensure_shared_package
+
+ensure_shared_package()
+from dc_shared.config import get_ward_councilmembers
+from dc_shared.spatial_utils import anc_sort_key
+from dc_shared.ui_helpers import safe_json_for_script
 
 # Load Datasets
 addr_stats_path = os.path.join(BASE_DIR, 'data', 'smd_address_stats.json')
@@ -46,25 +55,7 @@ if os.path.exists(route_areas_path):
     with open(route_areas_path, 'r', encoding='utf-8') as f:
         route_areas = json.load(f)
 
-# Load Ward Councilmembers
-ward_council = {
-    1: "Brianne Nadeau",
-    2: "Brooke Pinto",
-    3: "Matthew Frumin",
-    4: "Janeese Lewis George",
-    5: "Zachary Parker",
-    6: "Charles Allen",
-    7: "Wendell Felder",
-    8: "Trayon White, Sr."
-}
-if os.path.exists(config_path):
-    try:
-        with open(config_path, 'r', encoding='utf-8') as f:
-            cfg = json.load(f)
-            if 'ward_councilmembers' in cfg:
-                ward_council = {int(k): v for k, v in cfg['ward_councilmembers'].items()}
-    except Exception:
-        pass
+ward_council = {int(k): v for k, v in get_ward_councilmembers().items()}
 
 citywide = addr_data['citywide']
 wards_stats = addr_data['wards'] # keys "1".."8"
@@ -94,9 +85,10 @@ for r in recycle_routes:
 # Sort all routes by total requests descending initially
 all_routes.sort(key=lambda x: x['total'], reverse=True)
 
-# Aggregate ANC Stats
+# Aggregate ANC Stats (preserving multi-ward ANCs such as 3/4G and 8F)
 anc_dict = defaultdict(lambda: {
     'anc_id': '',
+    'wards': set(),
     'ward': 0,
     'total': 0,
     'trash': 0,
@@ -108,8 +100,9 @@ anc_dict = defaultdict(lambda: {
 
 for smd in smds_list:
     anc = smd['anc_id']
-    w = smd['ward']
+    w = int(smd['ward'])
     anc_dict[anc]['anc_id'] = anc
+    anc_dict[anc]['wards'].add(w)
     anc_dict[anc]['ward'] = w
     anc_dict[anc]['total'] += smd['total']
     anc_dict[anc]['trash'] += smd['trash']
@@ -118,20 +111,14 @@ for smd in smds_list:
     anc_dict[anc]['repeat_addrs'] += smd['repeat_addrs']
     anc_dict[anc]['smd_count'] += 1
 
-def anc_sort_key(anc):
-    anc = anc.strip().replace('ANC', '').strip()
-    if not anc:
-        return (99, '', '')
-    if anc.startswith('3/4G'):
-        return (3, '4G', '')
-    m = re.match(r'^(\d+)([A-Z]+)?(.*)$', anc)
-    if m:
-        return (int(m.group(1)), m.group(2) or '', m.group(3) or '')
-    return (99, anc, '')
-
 ancs_list = []
 for anc, d in anc_dict.items():
     d['repeat_rate'] = round(d['repeat_addrs'] / d['unique_addrs'] * 100, 1) if d['unique_addrs'] > 0 else 0.0
+    sorted_wards = sorted(d['wards'])
+    d['wards_list'] = sorted_wards
+    d['ward'] = sorted_wards[0] if sorted_wards else 0
+    d['ward_label'] = ' / '.join(str(w) for w in sorted_wards)
+    d['ward_tokens'] = ','.join(str(w) for w in sorted_wards)
     ancs_list.append(d)
 
 ancs_list.sort(key=lambda x: anc_sort_key(x['anc_id']))
@@ -146,26 +133,43 @@ chart_ward_single = [wards_stats[str(w)]['unique_addresses'] - wards_stats[str(w
 chart_ward_repeat = [wards_stats[str(w)]['repeat_addresses'] for w in range(1, 9)]
 chart_ward_repeat_pct = [wards_stats[str(w)]['repeat_rate'] for w in range(1, 9)]
 
-# Chart 3 Data: Day of Week Collection Volumes
+# Chart 3 Data: Scheduled Collection Day Volumes (sum of route totals across scheduled weekday(s))
 days_order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 trash_by_day = defaultdict(int)
 rec_by_day = defaultdict(int)
-trash_counts_by_day = defaultdict(int)
-rec_counts_by_day = defaultdict(int)
+
+
+def _allocate_route_to_scheduled_days(route_obj, target_dict):
+    sched = route_obj.get('schedule', '')
+    sched_days = [d for d in days_order if d in sched]
+    tot = int(route_obj.get('total', 0))
+    if not sched_days or tot <= 0:
+        return
+    if len(sched_days) == 1:
+        target_dict[sched_days[0]] += tot
+        return
+    days_cnt = route_obj.get('days_count', {})
+    weights = [max(0, int(days_cnt.get(d, 0))) for d in sched_days]
+    w_sum = sum(weights)
+    if w_sum <= 0:
+        weights = [1] * len(sched_days)
+        w_sum = len(sched_days)
+    allocs = [int(tot * w // w_sum) for w in weights]
+    rem = tot - sum(allocs)
+    for idx in sorted(range(len(sched_days)), key=lambda i: weights[i], reverse=True):
+        if rem <= 0:
+            break
+        allocs[idx] += 1
+        rem -= 1
+    for d, val in zip(sched_days, allocs):
+        target_dict[d] += val
+
 
 for r in trash_routes:
-    sched = r.get('schedule', '')
-    for d in days_order:
-        if d in sched:
-            trash_counts_by_day[d] += 1
-            trash_by_day[d] += r.get('days_count', {}).get(d, 0)
+    _allocate_route_to_scheduled_days(r, trash_by_day)
 
 for r in recycle_routes:
-    sched = r.get('schedule', '')
-    for d in days_order:
-        if d in sched:
-            rec_counts_by_day[d] += 1
-            rec_by_day[d] += r.get('days_count', {}).get(d, 0)
+    _allocate_route_to_scheduled_days(r, rec_by_day)
 
 chart_day_trash = [trash_by_day[d] for d in days_order]
 chart_day_rec = [rec_by_day[d] for d in days_order]
@@ -850,10 +854,11 @@ html_content += f"""
 for anc in ancs_list:
     anc_rep_display = f'<span class="val-highlight">{anc["repeat_rate"]}%</span>' if anc['repeat_rate'] >= 30.0 else f"{anc['repeat_rate']}%"
     anc_id_esc = escape(str(anc['anc_id']))
-    anc_ward_esc = escape(str(anc['ward']))
+    anc_ward_esc = escape(str(anc['ward_label']))
+    anc_tokens_esc = escape(str(anc['ward_tokens']))
     html_content += f"""
-            <tr data-anc="{anc_id_esc}" data-ward="{anc_ward_esc}">
-              <td data-sort="{anc_ward_esc}">Ward {anc_ward_esc}</td>
+            <tr data-anc="{anc_id_esc}" data-ward="{anc_tokens_esc}">
+              <td data-sort="{escape(str(anc['ward']))}">Ward {anc_ward_esc}</td>
               <td data-sort="{anc_id_esc}" data-type="anc"><strong>ANC {anc_id_esc}</strong></td>
               <td data-sort="{anc['total']}" style="text-align: right;" class="kw-combined font-num"><strong>{anc['total']:,}</strong></td>
               <td data-sort="{anc['trash']}" style="text-align: right;" class="kw-trash font-num">{anc['trash']:,}</td>
@@ -1000,16 +1005,23 @@ html_content += f"""
 
     <!-- Footer -->
     <footer class="site-footer">
-      <p>Last Updated {datetime.now().strftime('%B %d, %Y')}</p>
+      <p>Last Updated {datetime.now(ZoneInfo('America/New_York')).strftime('%B %d, %Y')}</p>
     </footer>
 
   </div>
 
   <script>
     // Theme Management
+    function safeGetStorage(key) {{
+      try {{ return localStorage.getItem(key); }} catch (_) {{ return null; }}
+    }}
+    function safeSetStorage(key, val) {{
+      try {{ localStorage.setItem(key, val); }} catch (_) {{}}
+    }}
+
     let currentTheme = 'light';
-    const savedTheme = localStorage.getItem('dc_map_theme');
-    if (savedTheme) {{
+    const savedTheme = safeGetStorage('dc_map_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {{
       currentTheme = savedTheme;
     }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
       currentTheme = 'dark';
@@ -1026,7 +1038,7 @@ html_content += f"""
     function setTheme(theme) {{
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('dc_map_theme', theme);
+      safeSetStorage('dc_map_theme', theme);
       const btn = document.getElementById('theme-toggle-btn');
       if (btn) btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
       updateChartsTheme(theme);
@@ -1039,17 +1051,17 @@ html_content += f"""
     const chartWardReq = new Chart(ctxWardReq, {{
       type: 'bar',
       data: {{
-        labels: {json.dumps(chart_ward_labels)},
+        labels: {safe_json_for_script(chart_ward_labels)},
         datasets: [
           {{
             label: 'Trash (S0441)',
-            data: {json.dumps(chart_ward_trash)},
+            data: {safe_json_for_script(chart_ward_trash)},
             backgroundColor: '#dc2626',
             borderRadius: 2
           }},
           {{
             label: 'Recycling (S0321)',
-            data: {json.dumps(chart_ward_rec)},
+            data: {safe_json_for_script(chart_ward_rec)},
             backgroundColor: '#16a34a',
             borderRadius: 2
           }}
@@ -1086,17 +1098,17 @@ html_content += f"""
     const chartWardRep = new Chart(ctxWardRep, {{
       type: 'bar',
       data: {{
-        labels: {json.dumps(chart_ward_labels)},
+        labels: {safe_json_for_script(chart_ward_labels)},
         datasets: [
           {{
             label: 'Single-Incident Addrs',
-            data: {json.dumps(chart_ward_single)},
+            data: {safe_json_for_script(chart_ward_single)},
             backgroundColor: '#2563eb',
             borderRadius: 2
           }},
           {{
             label: 'Repeat Addrs (>= 2 Days)',
-            data: {json.dumps(chart_ward_repeat)},
+            data: {safe_json_for_script(chart_ward_repeat)},
             backgroundColor: '#d97706',
             borderRadius: 2
           }}
@@ -1133,17 +1145,17 @@ html_content += f"""
     const chartDayVol = new Chart(ctxDayVol, {{
       type: 'bar',
       data: {{
-        labels: {json.dumps(days_order)},
+        labels: {safe_json_for_script(days_order)},
         datasets: [
           {{
             label: 'Trash (S0441)',
-            data: {json.dumps(chart_day_trash)},
+            data: {safe_json_for_script(chart_day_trash)},
             backgroundColor: '#dc2626',
             borderRadius: 2
           }},
           {{
             label: 'Recycling (S0321)',
-            data: {json.dumps(chart_day_rec)},
+            data: {safe_json_for_script(chart_day_rec)},
             backgroundColor: '#16a34a',
             borderRadius: 2
           }}
@@ -1183,7 +1195,7 @@ html_content += f"""
         datasets: [
           {{
             label: 'Trash (S0441)',
-            data: {json.dumps(scatter_trash_data)},
+            data: {safe_json_for_script(scatter_trash_data)},
             backgroundColor: 'rgba(220, 38, 38, 0.65)',
             borderColor: '#dc2626',
             borderWidth: 1,
@@ -1192,7 +1204,7 @@ html_content += f"""
           }},
           {{
             label: 'Recycling (S0321)',
-            data: {json.dumps(scatter_rec_data)},
+            data: {safe_json_for_script(scatter_rec_data)},
             backgroundColor: 'rgba(22, 163, 74, 0.65)',
             borderColor: '#16a34a',
             borderWidth: 1,
@@ -1414,9 +1426,9 @@ html_content += f"""
 
       rows.forEach(r => {{
         const anc = r.getAttribute('data-anc').toLowerCase();
-        const ward = r.getAttribute('data-ward');
+        const wardTokens = (r.getAttribute('data-ward') || '').split(',');
         const matchQ = !q || anc.includes(q);
-        const matchW = !w || ward === w;
+        const matchW = !w || wardTokens.includes(w);
         const isVisible = matchQ && matchW;
         r.style.display = isVisible ? '' : 'none';
         if (isVisible) visibleCount++;

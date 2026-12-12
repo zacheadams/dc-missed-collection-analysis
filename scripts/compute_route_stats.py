@@ -13,7 +13,10 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from spatial_utils import is_point_in_poly, get_poly_rings_list, get_bbox
-from sentinel_source import load_missed_collection_requests
+from sentinel_source import ensure_shared_package, load_missed_collection_requests
+
+ensure_shared_package()
+from dc_shared.io_utils import atomic_write_json
 import json
 from collections import defaultdict
 from datetime import datetime
@@ -34,12 +37,12 @@ def format_trash_schedule(feats):
     slash_days = [d for d in days_set if '/' in d]
     if slash_days:
         return slash_days[0]
+    order = {'Monday': 1, 'Tuesday': 2, 'Wednesday': 3, 'Thursday': 4, 'Friday': 5}
     if 2 in runs_set:
-        days = sorted(list(days_set))
+        days = sorted(list(days_set), key=lambda x: (order.get(x, 99), x))
         return '/'.join(days)
     if len(days_set) > 1:
-        order = {'Monday': 1, 'Tuesday': 2, 'Wednesday': 3, 'Thursday': 4, 'Friday': 5}
-        sorted_days = sorted(list(days_set), key=lambda x: order.get(x, 99))
+        sorted_days = sorted(list(days_set), key=lambda x: (order.get(x, 99), x))
         if len(sorted_days) == 2:
             return f'{sorted_days[0]} or {sorted_days[1]}'
         else:
@@ -56,21 +59,22 @@ def compute_route_stats():
 
     # Dynamically slice to the rolling 180-day and 30-day windows
     cutoff_30d_ms = 0
-    if all_srs:
-        max_dt_ms = max(
-            item.get('attributes', item).get('ADDDATE', 0)
-            for item in all_srs
-            if item.get('attributes', item).get('ADDDATE')
-        )
+    valid_add_dates = [
+        item.get('attributes', item).get('ADDDATE')
+        for item in all_srs
+        if item.get('attributes', item).get('ADDDATE') is not None
+    ]
+    if valid_add_dates:
+        max_dt_ms = max(valid_add_dates)
         cutoff_180d_ms = max_dt_ms - (180 * 86400 * 1000)
         cutoff_30d_ms = max_dt_ms - (30 * 86400 * 1000)
         srs = [
             item for item in all_srs
-            if item.get('attributes', item).get('ADDDATE', 0) >= cutoff_180d_ms
+            if (item.get('attributes', item).get('ADDDATE') or 0) >= cutoff_180d_ms
         ]
         print(f"Loaded {len(all_srs)} total records; sliced {len(srs)} records for the 180-day window.")
     else:
-        srs = all_srs
+        srs = []
 
     with open(trash_geo_path, 'r', encoding='utf-8') as f:
         trash_geo = json.load(f)
@@ -110,6 +114,9 @@ def compute_route_stats():
             'bbox': bbox,
             'props': f['properties']
         })
+
+    trash_routes.sort(key=lambda r: str(r['id']))
+    recycle_routes.sort(key=lambda r: str(r['id']))
 
     def find_match(x, y, routes):
         for r in routes:
@@ -151,28 +158,36 @@ def compute_route_stats():
                 recycle_srs_by_route[matched['id']].append(attrs)
 
     def compute_window_metrics(reqs_subset):
-        total = len(reqs_subset)
+        total = 0
         addr_dates = defaultdict(set)
         days_count = defaultdict(int)
+        skipped_bad_dates = 0
 
-        for idx, attrs in enumerate(reqs_subset):
-            x_coord = attrs.get('LONGITUDE', attrs.get('x'))
-            y_coord = attrs.get('LATITUDE', attrs.get('y'))
-            addr = attrs.get('STREETADDRESS') or attrs.get('MARADDRESSREPOSITORYID') or f"COORD_{y_coord}_{x_coord}"
-            addr = str(addr).strip().upper()
+        for attrs in reqs_subset:
             add_date = attrs.get('ADDDATE')
-            date_str = f"UNK_{idx}"
+            dt = None
             if add_date:
                 try:
                     if isinstance(add_date, (int, float)):
                         dt = datetime.fromtimestamp(add_date / 1000.0, tz=NY_TZ)
                     else:
                         dt = datetime.fromisoformat(str(add_date).replace('Z', '+00:00')).astimezone(NY_TZ)
-                    days_count[dt.strftime('%A')] += 1
-                    date_str = dt.strftime('%Y-%m-%d')
                 except Exception:
-                    pass
-            addr_dates[addr].add(date_str)
+                    dt = None
+            if dt is None:
+                skipped_bad_dates += 1
+                continue
+
+            total += 1
+            x_coord = attrs.get('LONGITUDE', attrs.get('x'))
+            y_coord = attrs.get('LATITUDE', attrs.get('y'))
+            addr = attrs.get('STREETADDRESS') or attrs.get('MARADDRESSREPOSITORYID') or f"COORD_{y_coord}_{x_coord}"
+            addr = str(addr).strip().upper()
+            days_count[dt.strftime('%A')] += 1
+            addr_dates[addr].add(dt.strftime('%Y-%m-%d'))
+
+        if skipped_bad_dates:
+            print(f"Warning: skipped {skipped_bad_dates} route requests with missing or invalid ADDDATE.")
 
         unique_addrs = len(addr_dates)
         repeat_addrs = sum(1 for a, dates in addr_dates.items() if len(dates) >= 2)
@@ -241,8 +256,9 @@ def compute_route_stats():
         recycle_out.append(analyze_route(r_id, reqs, props, is_trash=False))
 
     route_stats_path = os.path.join(BASE_DIR, 'data', 'route_stats.json')
-    with open(route_stats_path, 'w', encoding='utf-8') as f:
-        json.dump({
+    atomic_write_json(
+        route_stats_path,
+        {
             'metadata': {
                 'period': '180 Days Rolling Window',
                 'trash_routes_count': len(trash_out),
@@ -252,7 +268,9 @@ def compute_route_stats():
             },
             'trash_routes': trash_out,
             'recycle_routes': recycle_out
-        }, f, indent=2)
+        },
+        indent=2,
+    )
 
     print(f"Successfully computed route statistics -> {route_stats_path} ({len(trash_out)} trash, {len(recycle_out)} recycling)")
 

@@ -518,15 +518,15 @@
     <!-- Key Metrics Highlight -->
     <section class="kpi-row">
       <div class="kpi-box">
-        <div class="kpi-num kw-combined">15,325</div>
+        <div class="kpi-num kw-combined">15,339</div>
         <div class="kpi-title"><span class="kw-combined">Combined</span> 311 Requests</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-num kw-trash">10,877</div>
+        <div class="kpi-num kw-trash">10,881</div>
         <div class="kpi-title">Missed <span class="kw-trash">Trash</span> (S0441)</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-num kw-recycle">4,448</div>
+        <div class="kpi-num kw-recycle">4,458</div>
         <div class="kpi-title">Missed <span class="kw-recycle">Recycling</span> (S0321)</div>
       </div>
       <div class="kpi-box">
@@ -553,9 +553,16 @@
 
   <script>
     // Theme Management
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
     let currentTheme = 'light';
-    const savedTheme = localStorage.getItem('dc_map_theme');
-    if (savedTheme) {
+    const savedTheme = safeGetStorage('dc_map_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
       currentTheme = savedTheme;
     } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       currentTheme = 'dark';
@@ -572,7 +579,7 @@
     function setTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('dc_map_theme', theme);
+      safeSetStorage('dc_map_theme', theme);
       const btn = document.getElementById('theme-toggle-btn');
       if (btn) btn.innerText = theme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
     }

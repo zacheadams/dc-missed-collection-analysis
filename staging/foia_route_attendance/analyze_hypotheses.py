@@ -29,6 +29,7 @@ DATA_DIR = os.path.join(REPO_DIR, "data")
 OUTPUT_DIR = os.path.join(HERE, "output")
 sys.path.insert(0, os.path.join(REPO_DIR, "scripts"))
 from sentinel_source import load_missed_collection_requests
+from spatial_utils import get_bbox, get_poly_rings_list, is_point_in_poly
 
 # Input datasets
 FOIA_ATTENDANCE_CSV = os.path.join(OUTPUT_DIR, "route_attendance_daily_by_route.csv")
@@ -42,40 +43,6 @@ OUTPUT_HTML = os.path.join(OUTPUT_DIR, "hypothesis_report.html")
 
 START_DATE = "2026-04-04"
 END_DATE = "2026-09-30"
-
-# Ray casting point-in-polygon
-def is_point_in_poly(x, y, poly):
-    inside = False
-    n = len(poly)
-    p1x, p1y = poly[0]
-    for i in range(1, n + 1):
-        p2x, p2y = poly[i % n]
-        if y > min(p1y, p2y):
-            if y <= max(p1y, p2y):
-                if x <= max(p1x, p2x):
-                    if p1y != p2y:
-                        xinters = (y - p1y) * (p2x - p1x) / (p2y - p1y) + p1x
-                    if p1x == p2x or x <= xinters:
-                        inside = not inside
-        p1x, p1y = p2x, p2y
-    return inside
-
-def get_poly_rings_list(geom):
-    gtype = geom.get("type")
-    coords = geom.get("coordinates", [])
-    if gtype == "Polygon":
-        return coords
-    elif gtype == "MultiPolygon":
-        res = []
-        for poly in coords:
-            res.extend(poly)
-        return res
-    return []
-
-def get_bbox(rings):
-    all_x = [p[0] for r in rings for p in r]
-    all_y = [p[1] for r in rings for p in r]
-    return (min(all_x), min(all_y), max(all_x), max(all_y)) if all_x else (0,0,0,0)
 
 def pearson_r(x, y):
     n = len(x)
@@ -199,7 +166,8 @@ def main():
                 requests_by_route_and_date[("recycling", rid, date_str)] += 1
                 total_matched_311 += 1
 
-    print(f"Matched {total_matched_311} of {total_window_311} requests in study period ({total_matched_311/total_window_311*100:.1f}%)")
+    pct_matched = (total_matched_311 / total_window_311 * 100.0) if total_window_311 > 0 else 0.0
+    print(f"Matched {total_matched_311} of {total_window_311} requests in study period ({pct_matched:.1f}%)")
 
     # 3. Load Weather Data
     print("Loading DC meteorological observations...")
@@ -221,7 +189,7 @@ def main():
     joined_records = []
     for r in foia_180:
         d_str = r["date"]
-        stream = r["trash_or_recycling"]
+        stream = r.get("route_name_stream") or r["trash_or_recycling"]
         gis_id = r.get("gis_route_id", "")
         dt = datetime.strptime(d_str, "%Y-%m-%d").date()
 
@@ -394,7 +362,7 @@ def main():
         }
 
     # Weekday Baselines for Day-of-Week Normalization
-    weekdays_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+    weekdays_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     dow_baselines = {}
     for w in weekdays_order:
         w_rows = [r for r in matched_set if r["weekday"] == w]
@@ -409,7 +377,7 @@ def main():
             "w3d": sum(r["misses_window3d"] for r in w_rows) / n_w if n_w else 0.0,
         }
 
-    n_tot_matched = len(matched_set)
+    n_tot_matched = len(matched_set) or 1
     overall_means = {
         "leave": sum(r["leave_rate"] for r in matched_set) / n_tot_matched,
         "sick": sum(r["out_sick_count"] for r in matched_set) / n_tot_matched,
@@ -439,14 +407,14 @@ def main():
         raw_lag2 = sum(r["misses_lag2"] for r in subset) / n
         raw_w3d = sum(r["misses_window3d"] for r in subset) / n
 
-        exp_leave = sum(dow_baselines[r["weekday"]]["leave"] for r in subset) / n
-        exp_sick = sum(dow_baselines[r["weekday"]]["sick"] for r in subset) / n
-        exp_lag0 = sum(dow_baselines[r["weekday"]]["lag0"] for r in subset) / n
-        exp_lag1 = sum(dow_baselines[r["weekday"]]["lag1"] for r in subset) / n
-        exp_lag2 = sum(dow_baselines[r["weekday"]]["lag2"] for r in subset) / n
-        exp_w3d = sum(dow_baselines[r["weekday"]]["w3d"] for r in subset) / n
+        exp_leave = sum(dow_baselines.get(r["weekday"], {}).get("leave", overall_means["leave"]) for r in subset) / n
+        exp_sick = sum(dow_baselines.get(r["weekday"], {}).get("sick", overall_means["sick"]) for r in subset) / n
+        exp_lag0 = sum(dow_baselines.get(r["weekday"], {}).get("lag0", overall_means["lag0"]) for r in subset) / n
+        exp_lag1 = sum(dow_baselines.get(r["weekday"], {}).get("lag1", overall_means["lag1"]) for r in subset) / n
+        exp_lag2 = sum(dow_baselines.get(r["weekday"], {}).get("lag2", overall_means["lag2"]) for r in subset) / n
+        exp_w3d = sum(dow_baselines.get(r["weekday"], {}).get("w3d", overall_means["w3d"]) for r in subset) / n
 
-        dow_counts = [sum(1 for r in subset if r["weekday"] == d) for d in weekdays_order]
+        dow_counts = [sum(1 for r in subset if r["weekday"] == d) for d in weekdays_order[:5]]
         dow_dist_str = " / ".join(str(c) for c in dow_counts)
 
         return {
@@ -474,10 +442,10 @@ def main():
 
     # 4a: Ambient Temperature Tiers (DoW Adjusted)
     h4a_tiers = {
-        "moderate_under_85": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and r["temp_max_f"] < 85.0]),
-        "warm_85_to_90": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and 85.0 <= r["temp_max_f"] < 90.0]),
-        "extreme_heat_90_plus": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and 90.0 <= r["temp_max_f"] < 95.0]),
-        "severe_heat_95_plus": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and r["temp_max_f"] >= 95.0]),
+        "moderate_under_85": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and float(r["temp_max_f"]) < 85.0]),
+        "warm_85_to_90": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and 85.0 <= float(r["temp_max_f"]) < 90.0]),
+        "extreme_heat_90_plus": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and 90.0 <= float(r["temp_max_f"]) < 95.0]),
+        "severe_heat_95_plus": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and float(r["temp_max_f"]) >= 95.0]),
     }
 
     # 4b: Precipitation Tiers (DoW Adjusted)
@@ -491,12 +459,12 @@ def main():
 
     # 4c: Interaction (Temperature x Precipitation, DoW Adjusted)
     h4c_grid = {
-        "mild_dry": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and r["temp_max_f"] < 85.0 and r["precipitation_in"] == 0.0]),
-        "mild_rain": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and r["temp_max_f"] < 85.0 and 0.0 < r["precipitation_in"] < 0.50]),
-        "mild_heavy": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and r["temp_max_f"] < 85.0 and r["precipitation_in"] >= 0.50]),
-        "hot_dry": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and r["temp_max_f"] >= 85.0 and r["precipitation_in"] == 0.0]),
-        "hot_rain": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and r["temp_max_f"] >= 85.0 and 0.0 < r["precipitation_in"] < 0.50]),
-        "hot_heavy": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] and r["temp_max_f"] >= 85.0 and r["precipitation_in"] >= 0.50]),
+        "mild_dry": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and float(r["temp_max_f"]) < 85.0 and r["precipitation_in"] == 0.0]),
+        "mild_rain": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and float(r["temp_max_f"]) < 85.0 and 0.0 < r["precipitation_in"] < 0.50]),
+        "mild_heavy": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and float(r["temp_max_f"]) < 85.0 and r["precipitation_in"] >= 0.50]),
+        "hot_dry": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and float(r["temp_max_f"]) >= 85.0 and r["precipitation_in"] == 0.0]),
+        "hot_rain": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and float(r["temp_max_f"]) >= 85.0 and 0.0 < r["precipitation_in"] < 0.50]),
+        "hot_heavy": compute_dow_adjusted_metrics([r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None and float(r["temp_max_f"]) >= 85.0 and r["precipitation_in"] >= 0.50]),
     }
 
     # OLS Day-of-Week Fixed Effects Regression
@@ -506,7 +474,12 @@ def main():
         Xty = [sum(X[i][c] * y[i] for i in range(len(X))) for c in range(k)]
         A = [XtX[i][:] + [1.0 if i == j else 0.0 for j in range(k)] for i in range(k)]
         for i in range(k):
+            max_r = max(range(i, k), key=lambda rr: abs(A[rr][i]))
+            if max_r != i:
+                A[i], A[max_r] = A[max_r], A[i]
             pivot = A[i][i]
+            if abs(pivot) < 1e-12:
+                continue
             for c in range(2*k): A[i][c] /= pivot
             for r in range(k):
                 if r != i:
@@ -516,45 +489,48 @@ def main():
         beta = [sum(inv[i][j] * Xty[j] for j in range(k)) for i in range(k)]
         y_pred = [sum(X[i][j] * beta[j] for j in range(k)) for i in range(len(X))]
         residuals = [y[i] - y_pred[i] for i in range(len(X))]
-        sigma2 = sum(r**2 for r in residuals) / (len(X) - k)
-        se = [math.sqrt(sigma2 * inv[j][j]) for j in range(k)]
+        dof = max(1, len(X) - k)
+        sigma2 = sum(r**2 for r in residuals) / dof
+        se = [math.sqrt(max(0.0, sigma2 * inv[j][j])) for j in range(k)]
         t_stat = [beta[j] / se[j] if se[j] > 0 else 0 for j in range(k)]
         p_val = [2.0 * (1.0 - 0.5 * (1.0 + math.erf(abs(t) / math.sqrt(2)))) for t in t_stat]
         return beta, se, t_stat, p_val
 
+    ols_rows = [r for r in matched_set if r["temp_max_f"] != "" and r["temp_max_f"] is not None]
     X_ols = []
-    for r in matched_set:
+    for r in ols_rows:
         w = r["weekday"]
         d_tue = 1.0 if w == "Tuesday" else 0.0
         d_wed = 1.0 if w == "Wednesday" else 0.0
         d_thu = 1.0 if w == "Thursday" else 0.0
         d_fri = 1.0 if w == "Friday" else 0.0
+        d_wknd = 1.0 if w in ("Saturday", "Sunday") else 0.0
         p = float(r["precipitation_in"])
         t = float(r["temp_max_f"])
         d_heavy_rain = 1.0 if p >= 0.50 else 0.0
         d_heat_90 = 1.0 if (90.0 <= t < 95.0) else 0.0
         d_heat_95 = 1.0 if t >= 95.0 else 0.0
-        X_ols.append([1.0, d_tue, d_wed, d_thu, d_fri, d_heavy_rain, d_heat_90, d_heat_95])
+        X_ols.append([1.0, d_tue, d_wed, d_thu, d_fri, d_wknd, d_heavy_rain, d_heat_90, d_heat_95])
 
-    b_lv, se_lv, t_lv, p_lv = solve_ols(X_ols, [r["leave_rate"] for r in matched_set])
-    b_l1, se_l1, t_l1, p_l1 = solve_ols(X_ols, [r["misses_lag1"] for r in matched_set])
-    b_w3, se_w3, t_w3, p_w3 = solve_ols(X_ols, [r["misses_window3d"] for r in matched_set])
+    b_lv, se_lv, t_lv, p_lv = solve_ols(X_ols, [r["leave_rate"] for r in ols_rows])
+    b_l1, se_l1, t_l1, p_l1 = solve_ols(X_ols, [r["misses_lag1"] for r in ols_rows])
+    b_w3, se_w3, t_w3, p_w3 = solve_ols(X_ols, [r["misses_window3d"] for r in ols_rows])
 
     ols_summary = {
         "heavy_rain": {
-            "beta_leave_pp": round(b_lv[5] * 100, 2), "t_leave": round(t_lv[5], 2), "p_leave": p_lv[5],
-            "beta_lag1": round(b_l1[5], 2), "t_lag1": round(t_l1[5], 2), "p_lag1": p_l1[5],
-            "beta_w3d": round(b_w3[5], 2), "t_w3d": round(t_w3[5], 2), "p_w3d": p_w3[5],
-        },
-        "heat_90_95": {
             "beta_leave_pp": round(b_lv[6] * 100, 2), "t_leave": round(t_lv[6], 2), "p_leave": p_lv[6],
             "beta_lag1": round(b_l1[6], 2), "t_lag1": round(t_l1[6], 2), "p_lag1": p_l1[6],
             "beta_w3d": round(b_w3[6], 2), "t_w3d": round(t_w3[6], 2), "p_w3d": p_w3[6],
         },
-        "heat_95_plus": {
+        "heat_90_95": {
             "beta_leave_pp": round(b_lv[7] * 100, 2), "t_leave": round(t_lv[7], 2), "p_leave": p_lv[7],
             "beta_lag1": round(b_l1[7], 2), "t_lag1": round(t_l1[7], 2), "p_lag1": p_l1[7],
             "beta_w3d": round(b_w3[7], 2), "t_w3d": round(t_w3[7], 2), "p_w3d": p_w3[7],
+        },
+        "heat_95_plus": {
+            "beta_leave_pp": round(b_lv[8] * 100, 2), "t_leave": round(t_lv[8], 2), "p_leave": p_lv[8],
+            "beta_lag1": round(b_l1[8], 2), "t_lag1": round(t_l1[8], 2), "p_lag1": p_l1[8],
+            "beta_w3d": round(b_w3[8], 2), "t_w3d": round(t_w3[8], 2), "p_w3d": p_w3[8],
         },
     }
 

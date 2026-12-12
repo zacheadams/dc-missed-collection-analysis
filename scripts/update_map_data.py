@@ -7,55 +7,49 @@ and update data/dc_map_data_v2.json.
 
 import json
 import os
+import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spatial_utils import is_point_in_ring, is_point_in_poly, get_poly_rings_list, get_bbox, anc_sort_key
-from sentinel_source import get_boundary_path, load_missed_collection_requests
+from spatial_utils import is_point_in_poly, get_poly_rings_list, get_bbox
+from sentinel_source import ensure_shared_package, get_boundary_path, load_missed_collection_requests
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+ensure_shared_package()
+from dc_shared.config import get_ward_councilmembers
+from dc_shared.io_utils import atomic_write_json
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NY_TZ = ZoneInfo("America/New_York")
 
 WARD_COUNCILMEMBERS = {
-    1: "Brianne Nadeau",
-    2: "Brooke Pinto",
-    3: "Matthew Frumin",
-    4: "Janeese Lewis George",
-    5: "Zachary Parker",
-    6: "Charles Allen",
-    7: "Wendell Felder",
-    8: "Trayon White, Sr."
+    int(k): v for k, v in get_ward_councilmembers().items()
 }
-
-config_path = os.path.join(BASE_DIR, "data", "config.json")
-if os.path.exists(config_path):
-    try:
-        with open(config_path, "r", encoding="utf-8") as f:
-            cfg = json.load(f)
-            if "ward_councilmembers" in cfg:
-                for k, v in cfg["ward_councilmembers"].items():
-                    WARD_COUNCILMEMBERS[int(k)] = v
-    except Exception:
-        pass
-
-
-
 
 
 def get_smd_ward(smd_id, anc_id):
     """
     Deterministically map DC SMDs and ANCs to their official Wards pursuant
     to the DC 2022 redistricting act (D.C. Law 24-148).
-    All ANCs belong to the Ward of their first digit, with the sole exception
-    of cross-ward ANC 3/4G (3/4G01-3/4G04 in Ward 4, 3/4G05-3/4G07 in Ward 3).
+    Handles cross-ward ANCs:
+    - 3/4G: 3/4G01-3/4G04 -> Ward 4; 3/4G05-3/4G07 -> Ward 3
+    - 8F:   8F04-8F05 -> Ward 6; 8F01-8F03 -> Ward 8
     """
     if anc_id == "3/4G":
         try:
-            num = int(smd_id[-2:])
+            num = int(str(smd_id)[-2:])
             return 4 if num <= 4 else 3
         except Exception:
             return 3
-    return int(anc_id[0])
+    if anc_id == "8F":
+        try:
+            num = int(str(smd_id)[-2:])
+            return 6 if num >= 4 else 8
+        except Exception:
+            return 8
+    m = re.match(r"^([1-8])", str(anc_id or smd_id or ""))
+    return int(m.group(1)) if m else 1
 
 def compute_window_ranks(smd_index, ward_index, prefix):
     """
@@ -125,14 +119,17 @@ def update_map_data():
     with open(route_areas_path, "r", encoding="utf-8") as f:
         route_areas = json.load(f)
 
-    # Determine date windows
+    # Determine date windows in America/New_York
     valid_dates = [
         sr["attributes"]["ADDDATE"]
         for sr in srs
-        if sr.get("attributes", {}).get("ADDDATE")
+        if sr.get("attributes", {}).get("ADDDATE") is not None
     ]
-    max_dt_ms = max(valid_dates)
-    max_dt = datetime.fromtimestamp(max_dt_ms / 1000.0, tz=timezone.utc)
+    if valid_dates:
+        max_dt_ms = max(valid_dates)
+        max_dt = datetime.fromtimestamp(max_dt_ms / 1000.0, tz=NY_TZ)
+    else:
+        max_dt = datetime.now(tz=NY_TZ)
 
     cutoff_30d = max_dt - timedelta(days=30)
     cutoff_30d_ms = int(cutoff_30d.timestamp() * 1000)
@@ -172,7 +169,9 @@ def update_map_data():
     ward_index = []
     for f in ward_geo["features"]:
         props = f["properties"]
-        ward_num = int(props.get("WARD", props.get("NAME", 0)))
+        ward_raw = str(props.get("WARD", props.get("NAME", 0)))
+        m_w = re.search(r"([1-8])", ward_raw)
+        ward_num = int(m_w.group(1)) if m_w else 0
         polys = get_poly_rings_list(f["geometry"])
         bbox = get_bbox(polys)
         ward_index.append({
@@ -209,12 +208,12 @@ def update_map_data():
                     matched_smd = smd
                     break
 
-        if matched_smd:
+        if matched_smd and code in ("S0441", "S0321"):
             matched_180d += 1
             matched_smd["total_180d"] += 1
             if code == "S0441":
                 matched_smd["trash_180d"] += 1
-            elif code == "S0321":
+            else:
                 matched_smd["recycling_180d"] += 1
 
             if add_date >= cutoff_30d_ms:
@@ -222,7 +221,7 @@ def update_map_data():
                 matched_smd["total_30d"] += 1
                 if code == "S0441":
                     matched_smd["trash_30d"] += 1
-                elif code == "S0321":
+                else:
                     matched_smd["recycling_30d"] += 1
 
     print(f"Matched {matched_180d} 180-day requests and {matched_30d} 30-day requests to SMDs")
@@ -315,26 +314,13 @@ def update_map_data():
             }
         })
 
-    # Existing map data for routes preservation or initialize from source GeoJSON
+    # Always rebuild route polygons fresh from authoritative source GeoJSONs
     trash_routes = {"type": "FeatureCollection", "features": []}
     recycle_routes = {"type": "FeatureCollection", "features": []}
-    trash_routes_lines = {"type": "FeatureCollection", "features": []}
-    recycle_routes_lines = {"type": "FeatureCollection", "features": []}
-
-    if os.path.exists(output_path):
-        try:
-            with open(output_path, "r", encoding="utf-8") as f:
-                old_map_data = json.load(f)
-            trash_routes = old_map_data.get("trash_routes", trash_routes)
-            recycle_routes = old_map_data.get("recycle_routes", recycle_routes)
-            trash_routes_lines = old_map_data.get("trash_routes_lines", trash_routes_lines)
-            recycle_routes_lines = old_map_data.get("recycle_routes_lines", recycle_routes_lines)
-        except Exception:
-            pass
 
     trash_base_path = os.path.join(BASE_DIR, "data", "dc_trash_routes.geojson")
     rec_base_path = os.path.join(BASE_DIR, "data", "dc_recycle_routes.geojson")
-    if not trash_routes.get("features") and os.path.exists(trash_base_path):
+    if os.path.exists(trash_base_path):
         with open(trash_base_path, "r", encoding="utf-8") as f:
             t_base = json.load(f)
             for feat in t_base.get("features", []):
@@ -342,7 +328,7 @@ def update_map_data():
                 p["route_area"] = p.get("TrashRouteArea", p.get("route_area"))
                 trash_routes["features"].append({"type": "Feature", "geometry": feat.get("geometry"), "properties": p})
 
-    if not recycle_routes.get("features") and os.path.exists(rec_base_path):
+    if os.path.exists(rec_base_path):
         with open(rec_base_path, "r", encoding="utf-8") as f:
             r_base = json.load(f)
             for feat in r_base.get("features", []):
@@ -368,18 +354,6 @@ def update_map_data():
             feat["properties"]["neighborhoods"] = ra["neighborhoods"]
             feat["properties"]["ancs"] = ra["ancs"]
             feat["properties"]["area_desc"] = ra["area_desc"]
-
-    # Load route lines if available
-    trash_lines_path = os.path.join(BASE_DIR, 'data', 'dc_trash_routes_lines.geojson')
-    recycle_lines_path = os.path.join(BASE_DIR, 'data', 'dc_recycle_routes_lines.geojson')
-
-    if os.path.exists(trash_lines_path):
-        with open(trash_lines_path, "r", encoding="utf-8") as f:
-            trash_routes_lines = json.load(f)
-
-    if os.path.exists(recycle_lines_path):
-        with open(recycle_lines_path, "r", encoding="utf-8") as f:
-            recycle_routes_lines = json.load(f)
 
     date_range_180d = f"{cutoff_180d.strftime('%Y-%m-%d')} to {max_dt.strftime('%Y-%m-%d')}"
     date_range_30d = f"{cutoff_30d.strftime('%Y-%m-%d')} to {max_dt.strftime('%Y-%m-%d')}"
@@ -407,13 +381,10 @@ def update_map_data():
         "smds": {"type": "FeatureCollection", "features": smd_features},
         "trash_routes": trash_routes,
         "recycle_routes": recycle_routes,
-        "trash_routes_lines": trash_routes_lines,
-        "recycle_routes_lines": recycle_routes_lines,
         "wards": {"type": "FeatureCollection", "features": ward_features}
     }
 
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(final_payload, f)
+    atomic_write_json(output_path, final_payload)
 
     print(f"Successfully updated {output_path} with 180-day and 30-day metrics.")
     print(f"180-day tickets: {matched_180d}, 30-day tickets: {matched_30d}")

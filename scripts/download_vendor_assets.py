@@ -10,6 +10,12 @@ import sys
 import urllib.request
 import hashlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sentinel_source import ensure_shared_package
+
+ensure_shared_package()
+from dc_shared.io_utils import atomic_write_bytes
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENDOR_DIR = os.path.join(BASE_DIR, 'assets', 'vendor')
 
@@ -72,30 +78,31 @@ def download_assets():
     print(f"Vendoring third-party assets to {VENDOR_DIR}...")
     for item in ASSETS:
         dest = item['dest']
+        expected_sha256 = item.get('sha256')
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         if os.path.exists(dest) and os.path.getsize(dest) > 0:
-            sz = os.path.getsize(dest)
-            total_downloaded += sz
-            print(f" - Already present: {os.path.relpath(dest, BASE_DIR)} ({sz // 1024} KB)")
-            continue
+            with open(dest, 'rb') as f:
+                existing_sha = hashlib.sha256(f.read()).hexdigest()
+            if not expected_sha256 or existing_sha == expected_sha256:
+                sz = os.path.getsize(dest)
+                total_downloaded += sz
+                print(f" - Verified existing: {os.path.relpath(dest, BASE_DIR)} ({sz // 1024} KB)")
+                continue
+            print(f" - Hash mismatch on {os.path.relpath(dest, BASE_DIR)}; re-downloading...")
 
         url = item['url']
-        expected_sha256 = item.get('sha256')
         print(f" - Downloading: {url} -> {os.path.relpath(dest, BASE_DIR)}")
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=30) as resp, open(dest, 'wb') as out_f:
+        with urllib.request.urlopen(req, timeout=30) as resp:
             data = resp.read()
-            out_f.write(data)
-            sz = len(data)
-            total_downloaded += sz
-            print(f"   Done ({sz // 1024} KB)")
-
         if expected_sha256:
-            with open(dest, 'rb') as f:
-                actual_sha256 = hashlib.sha256(f.read()).hexdigest()
+            actual_sha256 = hashlib.sha256(data).hexdigest()
             if actual_sha256 != expected_sha256:
-                os.remove(dest)
                 raise ValueError(f"SHA256 mismatch for {dest}. Expected: {expected_sha256}, actual: {actual_sha256}")
+        atomic_write_bytes(dest, data)
+        sz = len(data)
+        total_downloaded += sz
+        print(f"   Done ({sz // 1024} KB)")
 
     print(f"Total vendored footprint: {total_downloaded // 1024} KB ({total_downloaded / (1024*1024):.2f} MB)")
 

@@ -1,61 +1,61 @@
 {
   "citywide": {
-    "total_requests": 15325,
-    "unique_addresses": 9277,
+    "total_requests": 15339,
+    "unique_addresses": 9279,
     "repeat_addresses": 2715,
     "repeat_rate": 29.3,
-    "single_addresses": 6562,
+    "single_addresses": 6564,
     "requests_per_address": 1.65
   },
   "wards": {
     "5": {
-      "total": 2359,
-      "trash": 1667,
+      "total": 2361,
+      "trash": 1669,
       "recycling": 692,
       "unique_addresses": 1459,
-      "repeat_addresses": 407,
-      "repeat_rate": 27.9,
+      "repeat_addresses": 408,
+      "repeat_rate": 28.0,
       "requests_per_address": 1.62
     },
     "1": {
-      "total": 1626,
+      "total": 1630,
       "trash": 1122,
-      "recycling": 504,
+      "recycling": 508,
       "unique_addresses": 941,
       "repeat_addresses": 287,
       "repeat_rate": 30.5,
       "requests_per_address": 1.73
     },
     "7": {
-      "total": 2382,
-      "trash": 1948,
-      "recycling": 434,
-      "unique_addresses": 1519,
+      "total": 2387,
+      "trash": 1951,
+      "recycling": 436,
+      "unique_addresses": 1521,
       "repeat_addresses": 401,
       "repeat_rate": 26.4,
       "requests_per_address": 1.57
     },
     "4": {
-      "total": 2922,
-      "trash": 2039,
-      "recycling": 883,
-      "unique_addresses": 1768,
-      "repeat_addresses": 547,
+      "total": 2919,
+      "trash": 2034,
+      "recycling": 885,
+      "unique_addresses": 1767,
+      "repeat_addresses": 546,
       "repeat_rate": 30.9,
       "requests_per_address": 1.65
     },
     "2": {
-      "total": 1283,
-      "trash": 967,
+      "total": 1287,
+      "trash": 971,
       "recycling": 316,
-      "unique_addresses": 693,
+      "unique_addresses": 694,
       "repeat_addresses": 223,
-      "repeat_rate": 32.2,
+      "repeat_rate": 32.1,
       "requests_per_address": 1.85
     },
     "8": {
-      "total": 1114,
-      "trash": 808,
+      "total": 1115,
+      "trash": 809,
       "recycling": 306,
       "unique_addresses": 679,
       "repeat_addresses": 186,
@@ -63,22 +63,22 @@
       "requests_per_address": 1.64
     },
     "6": {
-      "total": 1552,
-      "trash": 1070,
-      "recycling": 482,
-      "unique_addresses": 1008,
+      "total": 1554,
+      "trash": 1071,
+      "recycling": 483,
+      "unique_addresses": 1009,
       "repeat_addresses": 264,
       "repeat_rate": 26.2,
       "requests_per_address": 1.54
     },
     "3": {
-      "total": 2087,
-      "trash": 1256,
-      "recycling": 831,
-      "unique_addresses": 1210,
+      "total": 2086,
+      "trash": 1254,
+      "recycling": 832,
+      "unique_addresses": 1209,
       "repeat_addresses": 400,
       "repeat_rate": 33.1,
-      "requests_per_address": 1.72
+      "requests_per_address": 1.73
     }
   },
   "smds": [
@@ -94,6 +94,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -107,7 +108,8 @@
       "repeat_addrs": 15,
       "single_addrs": 33,
       "repeat_rate": 31.2,
-      "repeat_tickets": 40,
+      "repeat_tickets": 41,
+      "repeat_days": 40,
       "max_repeat_days": 4
     },
     {
@@ -121,7 +123,8 @@
       "repeat_addrs": 1,
       "single_addrs": 12,
       "repeat_rate": 7.7,
-      "repeat_tickets": 2,
+      "repeat_tickets": 3,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -136,6 +139,7 @@
       "single_addrs": 2,
       "repeat_rate": 50.0,
       "repeat_tickets": 15,
+      "repeat_days": 15,
       "max_repeat_days": 12
     },
     {
@@ -150,6 +154,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -164,6 +169,7 @@
       "single_addrs": 6,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -178,6 +184,7 @@
       "single_addrs": 2,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -191,7 +198,8 @@
       "repeat_addrs": 8,
       "single_addrs": 13,
       "repeat_rate": 38.1,
-      "repeat_tickets": 20,
+      "repeat_tickets": 21,
+      "repeat_days": 20,
       "max_repeat_days": 4
     },
     {
@@ -206,6 +214,7 @@
       "single_addrs": 22,
       "repeat_rate": 18.5,
       "repeat_tickets": 18,
+      "repeat_days": 18,
       "max_repeat_days": 6
     },
     {
@@ -220,6 +229,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -233,7 +243,8 @@
       "repeat_addrs": 19,
       "single_addrs": 38,
       "repeat_rate": 33.3,
-      "repeat_tickets": 53,
+      "repeat_tickets": 60,
+      "repeat_days": 53,
       "max_repeat_days": 5
     },
     {
@@ -247,7 +258,8 @@
       "repeat_addrs": 12,
       "single_addrs": 24,
       "repeat_rate": 33.3,
-      "repeat_tickets": 24,
+      "repeat_tickets": 27,
+      "repeat_days": 24,
       "max_repeat_days": 2
     },
     {
@@ -262,6 +274,7 @@
       "single_addrs": 17,
       "repeat_rate": 29.2,
       "repeat_tickets": 20,
+      "repeat_days": 20,
       "max_repeat_days": 6
     },
     {
@@ -275,7 +288,8 @@
       "repeat_addrs": 21,
       "single_addrs": 41,
       "repeat_rate": 33.9,
-      "repeat_tickets": 49,
+      "repeat_tickets": 52,
+      "repeat_days": 49,
       "max_repeat_days": 5
     },
     {
@@ -289,7 +303,8 @@
       "repeat_addrs": 12,
       "single_addrs": 39,
       "repeat_rate": 23.5,
-      "repeat_tickets": 27,
+      "repeat_tickets": 28,
+      "repeat_days": 27,
       "max_repeat_days": 3
     },
     {
@@ -304,20 +319,22 @@
       "single_addrs": 22,
       "repeat_rate": 29.0,
       "repeat_tickets": 24,
+      "repeat_days": 24,
       "max_repeat_days": 5
     },
     {
       "smd_id": "2G01",
       "anc_id": "2G",
       "ward": 2,
-      "total": 52,
-      "trash": 40,
+      "total": 53,
+      "trash": 41,
       "recycling": 12,
       "unique_addrs": 37,
       "repeat_addrs": 10,
       "single_addrs": 27,
       "repeat_rate": 27.0,
-      "repeat_tickets": 21,
+      "repeat_tickets": 25,
+      "repeat_days": 22,
       "max_repeat_days": 3
     },
     {
@@ -331,7 +348,8 @@
       "repeat_addrs": 5,
       "single_addrs": 11,
       "repeat_rate": 31.2,
-      "repeat_tickets": 17,
+      "repeat_tickets": 21,
+      "repeat_days": 17,
       "max_repeat_days": 4
     },
     {
@@ -346,20 +364,22 @@
       "single_addrs": 3,
       "repeat_rate": 40.0,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
       "smd_id": "8D03",
       "anc_id": "8D",
       "ward": 8,
-      "total": 4,
-      "trash": 4,
+      "total": 5,
+      "trash": 5,
       "recycling": 0,
-      "unique_addrs": 2,
+      "unique_addrs": 3,
       "repeat_addrs": 2,
-      "single_addrs": 0,
-      "repeat_rate": 100.0,
+      "single_addrs": 1,
+      "repeat_rate": 66.7,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -373,7 +393,8 @@
       "repeat_addrs": 15,
       "single_addrs": 30,
       "repeat_rate": 33.3,
-      "repeat_tickets": 42,
+      "repeat_tickets": 46,
+      "repeat_days": 42,
       "max_repeat_days": 11
     },
     {
@@ -387,7 +408,8 @@
       "repeat_addrs": 7,
       "single_addrs": 22,
       "repeat_rate": 24.1,
-      "repeat_tickets": 19,
+      "repeat_tickets": 21,
+      "repeat_days": 19,
       "max_repeat_days": 6
     },
     {
@@ -402,6 +424,7 @@
       "single_addrs": 20,
       "repeat_rate": 9.1,
       "repeat_tickets": 6,
+      "repeat_days": 6,
       "max_repeat_days": 3
     },
     {
@@ -415,7 +438,8 @@
       "repeat_addrs": 16,
       "single_addrs": 33,
       "repeat_rate": 32.7,
-      "repeat_tickets": 43,
+      "repeat_tickets": 47,
+      "repeat_days": 43,
       "max_repeat_days": 7
     },
     {
@@ -429,7 +453,8 @@
       "repeat_addrs": 3,
       "single_addrs": 10,
       "repeat_rate": 23.1,
-      "repeat_tickets": 9,
+      "repeat_tickets": 10,
+      "repeat_days": 9,
       "max_repeat_days": 4
     },
     {
@@ -444,6 +469,7 @@
       "single_addrs": 4,
       "repeat_rate": 20.0,
       "repeat_tickets": 3,
+      "repeat_days": 3,
       "max_repeat_days": 3
     },
     {
@@ -458,21 +484,23 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
       "smd_id": "6A06",
       "anc_id": "6A",
       "ward": 6,
-      "total": 70,
-      "trash": 56,
-      "recycling": 14,
-      "unique_addrs": 52,
+      "total": 72,
+      "trash": 57,
+      "recycling": 15,
+      "unique_addrs": 53,
       "repeat_addrs": 10,
-      "single_addrs": 42,
-      "repeat_rate": 19.2,
-      "repeat_tickets": 26,
-      "max_repeat_days": 6
+      "single_addrs": 43,
+      "repeat_rate": 18.9,
+      "repeat_tickets": 29,
+      "repeat_days": 27,
+      "max_repeat_days": 7
     },
     {
       "smd_id": "6A05",
@@ -485,7 +513,8 @@
       "repeat_addrs": 25,
       "single_addrs": 49,
       "repeat_rate": 33.8,
-      "repeat_tickets": 66,
+      "repeat_tickets": 72,
+      "repeat_days": 66,
       "max_repeat_days": 5
     },
     {
@@ -499,7 +528,8 @@
       "repeat_addrs": 13,
       "single_addrs": 21,
       "repeat_rate": 38.2,
-      "repeat_tickets": 29,
+      "repeat_tickets": 30,
+      "repeat_days": 29,
       "max_repeat_days": 3
     },
     {
@@ -513,7 +543,8 @@
       "repeat_addrs": 4,
       "single_addrs": 18,
       "repeat_rate": 18.2,
-      "repeat_tickets": 8,
+      "repeat_tickets": 9,
+      "repeat_days": 8,
       "max_repeat_days": 2
     },
     {
@@ -527,36 +558,39 @@
       "repeat_addrs": 15,
       "single_addrs": 41,
       "repeat_rate": 26.8,
-      "repeat_tickets": 36,
+      "repeat_tickets": 38,
+      "repeat_days": 36,
       "max_repeat_days": 6
     },
     {
       "smd_id": "1D06",
       "anc_id": "1D",
       "ward": 1,
-      "total": 87,
+      "total": 88,
       "trash": 45,
-      "recycling": 42,
+      "recycling": 43,
       "unique_addrs": 42,
       "repeat_addrs": 15,
       "single_addrs": 27,
       "repeat_rate": 35.7,
-      "repeat_tickets": 49,
+      "repeat_tickets": 58,
+      "repeat_days": 50,
       "max_repeat_days": 8
     },
     {
       "smd_id": "1D07",
       "anc_id": "1D",
       "ward": 1,
-      "total": 82,
+      "total": 83,
       "trash": 25,
-      "recycling": 57,
+      "recycling": 58,
       "unique_addrs": 31,
       "repeat_addrs": 18,
       "single_addrs": 13,
       "repeat_rate": 58.1,
-      "repeat_tickets": 58,
-      "max_repeat_days": 6
+      "repeat_tickets": 68,
+      "repeat_days": 59,
+      "max_repeat_days": 7
     },
     {
       "smd_id": "2A01",
@@ -570,6 +604,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -583,7 +618,8 @@
       "repeat_addrs": 17,
       "single_addrs": 38,
       "repeat_rate": 30.9,
-      "repeat_tickets": 45,
+      "repeat_tickets": 46,
+      "repeat_days": 45,
       "max_repeat_days": 6
     },
     {
@@ -597,7 +633,8 @@
       "repeat_addrs": 8,
       "single_addrs": 17,
       "repeat_rate": 32.0,
-      "repeat_tickets": 21,
+      "repeat_tickets": 23,
+      "repeat_days": 21,
       "max_repeat_days": 5
     },
     {
@@ -611,7 +648,8 @@
       "repeat_addrs": 6,
       "single_addrs": 24,
       "repeat_rate": 20.0,
-      "repeat_tickets": 17,
+      "repeat_tickets": 19,
+      "repeat_days": 17,
       "max_repeat_days": 5
     },
     {
@@ -625,7 +663,8 @@
       "repeat_addrs": 10,
       "single_addrs": 23,
       "repeat_rate": 30.3,
-      "repeat_tickets": 33,
+      "repeat_tickets": 36,
+      "repeat_days": 33,
       "max_repeat_days": 9
     },
     {
@@ -639,7 +678,8 @@
       "repeat_addrs": 11,
       "single_addrs": 38,
       "repeat_rate": 22.4,
-      "repeat_tickets": 25,
+      "repeat_tickets": 26,
+      "repeat_days": 25,
       "max_repeat_days": 4
     },
     {
@@ -654,6 +694,7 @@
       "single_addrs": 8,
       "repeat_rate": 20.0,
       "repeat_tickets": 5,
+      "repeat_days": 5,
       "max_repeat_days": 3
     },
     {
@@ -668,6 +709,7 @@
       "single_addrs": 14,
       "repeat_rate": 12.5,
       "repeat_tickets": 8,
+      "repeat_days": 8,
       "max_repeat_days": 4
     },
     {
@@ -682,6 +724,7 @@
       "single_addrs": 37,
       "repeat_rate": 21.3,
       "repeat_tickets": 21,
+      "repeat_days": 21,
       "max_repeat_days": 3
     },
     {
@@ -695,7 +738,8 @@
       "repeat_addrs": 10,
       "single_addrs": 30,
       "repeat_rate": 25.0,
-      "repeat_tickets": 26,
+      "repeat_tickets": 27,
+      "repeat_days": 26,
       "max_repeat_days": 4
     },
     {
@@ -709,7 +753,8 @@
       "repeat_addrs": 6,
       "single_addrs": 29,
       "repeat_rate": 17.1,
-      "repeat_tickets": 19,
+      "repeat_tickets": 20,
+      "repeat_days": 19,
       "max_repeat_days": 6
     },
     {
@@ -723,7 +768,8 @@
       "repeat_addrs": 9,
       "single_addrs": 29,
       "repeat_rate": 23.7,
-      "repeat_tickets": 37,
+      "repeat_tickets": 40,
+      "repeat_days": 37,
       "max_repeat_days": 19
     },
     {
@@ -737,7 +783,8 @@
       "repeat_addrs": 5,
       "single_addrs": 27,
       "repeat_rate": 15.6,
-      "repeat_tickets": 12,
+      "repeat_tickets": 14,
+      "repeat_days": 12,
       "max_repeat_days": 3
     },
     {
@@ -751,7 +798,8 @@
       "repeat_addrs": 8,
       "single_addrs": 33,
       "repeat_rate": 19.5,
-      "repeat_tickets": 20,
+      "repeat_tickets": 24,
+      "repeat_days": 20,
       "max_repeat_days": 4
     },
     {
@@ -765,7 +813,8 @@
       "repeat_addrs": 16,
       "single_addrs": 35,
       "repeat_rate": 31.4,
-      "repeat_tickets": 60,
+      "repeat_tickets": 67,
+      "repeat_days": 60,
       "max_repeat_days": 10
     },
     {
@@ -779,7 +828,8 @@
       "repeat_addrs": 14,
       "single_addrs": 37,
       "repeat_rate": 27.5,
-      "repeat_tickets": 33,
+      "repeat_tickets": 35,
+      "repeat_days": 33,
       "max_repeat_days": 5
     },
     {
@@ -793,7 +843,8 @@
       "repeat_addrs": 10,
       "single_addrs": 28,
       "repeat_rate": 26.3,
-      "repeat_tickets": 29,
+      "repeat_tickets": 32,
+      "repeat_days": 29,
       "max_repeat_days": 5
     },
     {
@@ -808,6 +859,7 @@
       "single_addrs": 18,
       "repeat_rate": 30.8,
       "repeat_tickets": 18,
+      "repeat_days": 18,
       "max_repeat_days": 3
     },
     {
@@ -822,20 +874,22 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
       "smd_id": "7E01",
       "anc_id": "7E",
       "ward": 7,
-      "total": 75,
-      "trash": 63,
+      "total": 76,
+      "trash": 64,
       "recycling": 12,
-      "unique_addrs": 53,
+      "unique_addrs": 54,
       "repeat_addrs": 11,
-      "single_addrs": 42,
-      "repeat_rate": 20.8,
-      "repeat_tickets": 29,
+      "single_addrs": 43,
+      "repeat_rate": 20.4,
+      "repeat_tickets": 31,
+      "repeat_days": 29,
       "max_repeat_days": 6
     },
     {
@@ -849,7 +903,8 @@
       "repeat_addrs": 14,
       "single_addrs": 34,
       "repeat_rate": 29.2,
-      "repeat_tickets": 37,
+      "repeat_tickets": 39,
+      "repeat_days": 37,
       "max_repeat_days": 7
     },
     {
@@ -863,7 +918,8 @@
       "repeat_addrs": 3,
       "single_addrs": 15,
       "repeat_rate": 16.7,
-      "repeat_tickets": 18,
+      "repeat_tickets": 25,
+      "repeat_days": 18,
       "max_repeat_days": 13
     },
     {
@@ -877,7 +933,8 @@
       "repeat_addrs": 7,
       "single_addrs": 31,
       "repeat_rate": 18.4,
-      "repeat_tickets": 22,
+      "repeat_tickets": 23,
+      "repeat_days": 22,
       "max_repeat_days": 5
     },
     {
@@ -891,7 +948,8 @@
       "repeat_addrs": 8,
       "single_addrs": 20,
       "repeat_rate": 28.6,
-      "repeat_tickets": 22,
+      "repeat_tickets": 23,
+      "repeat_days": 22,
       "max_repeat_days": 5
     },
     {
@@ -906,6 +964,7 @@
       "single_addrs": 16,
       "repeat_rate": 36.0,
       "repeat_tickets": 19,
+      "repeat_days": 19,
       "max_repeat_days": 3
     },
     {
@@ -919,7 +978,8 @@
       "repeat_addrs": 7,
       "single_addrs": 39,
       "repeat_rate": 15.2,
-      "repeat_tickets": 16,
+      "repeat_tickets": 18,
+      "repeat_days": 16,
       "max_repeat_days": 3
     },
     {
@@ -934,6 +994,7 @@
       "single_addrs": 13,
       "repeat_rate": 23.5,
       "repeat_tickets": 9,
+      "repeat_days": 9,
       "max_repeat_days": 3
     },
     {
@@ -948,6 +1009,7 @@
       "single_addrs": 10,
       "repeat_rate": 33.3,
       "repeat_tickets": 12,
+      "repeat_days": 12,
       "max_repeat_days": 4
     },
     {
@@ -961,7 +1023,8 @@
       "repeat_addrs": 5,
       "single_addrs": 12,
       "repeat_rate": 29.4,
-      "repeat_tickets": 12,
+      "repeat_tickets": 13,
+      "repeat_days": 12,
       "max_repeat_days": 3
     },
     {
@@ -975,7 +1038,8 @@
       "repeat_addrs": 9,
       "single_addrs": 45,
       "repeat_rate": 16.7,
-      "repeat_tickets": 28,
+      "repeat_tickets": 30,
+      "repeat_days": 28,
       "max_repeat_days": 5
     },
     {
@@ -989,7 +1053,8 @@
       "repeat_addrs": 4,
       "single_addrs": 18,
       "repeat_rate": 18.2,
-      "repeat_tickets": 16,
+      "repeat_tickets": 17,
+      "repeat_days": 16,
       "max_repeat_days": 10
     },
     {
@@ -1003,7 +1068,8 @@
       "repeat_addrs": 2,
       "single_addrs": 25,
       "repeat_rate": 7.4,
-      "repeat_tickets": 4,
+      "repeat_tickets": 5,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -1018,6 +1084,7 @@
       "single_addrs": 3,
       "repeat_rate": 25.0,
       "repeat_tickets": 3,
+      "repeat_days": 3,
       "max_repeat_days": 3
     },
     {
@@ -1031,7 +1098,8 @@
       "repeat_addrs": 4,
       "single_addrs": 8,
       "repeat_rate": 33.3,
-      "repeat_tickets": 8,
+      "repeat_tickets": 9,
+      "repeat_days": 8,
       "max_repeat_days": 2
     },
     {
@@ -1046,6 +1114,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -1060,20 +1129,22 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
       "smd_id": "2D02",
       "anc_id": "2D",
       "ward": 2,
-      "total": 54,
-      "trash": 35,
+      "total": 55,
+      "trash": 36,
       "recycling": 19,
       "unique_addrs": 25,
       "repeat_addrs": 14,
       "single_addrs": 11,
       "repeat_rate": 56.0,
-      "repeat_tickets": 42,
+      "repeat_tickets": 43,
+      "repeat_days": 43,
       "max_repeat_days": 6
     },
     {
@@ -1087,7 +1158,8 @@
       "repeat_addrs": 5,
       "single_addrs": 9,
       "repeat_rate": 35.7,
-      "repeat_tickets": 15,
+      "repeat_tickets": 17,
+      "repeat_days": 15,
       "max_repeat_days": 6
     },
     {
@@ -1101,7 +1173,8 @@
       "repeat_addrs": 3,
       "single_addrs": 10,
       "repeat_rate": 23.1,
-      "repeat_tickets": 15,
+      "repeat_tickets": 17,
+      "repeat_days": 15,
       "max_repeat_days": 6
     },
     {
@@ -1116,6 +1189,7 @@
       "single_addrs": 10,
       "repeat_rate": 23.1,
       "repeat_tickets": 9,
+      "repeat_days": 9,
       "max_repeat_days": 5
     },
     {
@@ -1129,7 +1203,8 @@
       "repeat_addrs": 17,
       "single_addrs": 49,
       "repeat_rate": 25.8,
-      "repeat_tickets": 45,
+      "repeat_tickets": 52,
+      "repeat_days": 45,
       "max_repeat_days": 4
     },
     {
@@ -1143,7 +1218,8 @@
       "repeat_addrs": 5,
       "single_addrs": 19,
       "repeat_rate": 20.8,
-      "repeat_tickets": 19,
+      "repeat_tickets": 21,
+      "repeat_days": 19,
       "max_repeat_days": 8
     },
     {
@@ -1157,7 +1233,8 @@
       "repeat_addrs": 9,
       "single_addrs": 38,
       "repeat_rate": 19.1,
-      "repeat_tickets": 30,
+      "repeat_tickets": 31,
+      "repeat_days": 30,
       "max_repeat_days": 8
     },
     {
@@ -1171,7 +1248,8 @@
       "repeat_addrs": 9,
       "single_addrs": 17,
       "repeat_rate": 34.6,
-      "repeat_tickets": 28,
+      "repeat_tickets": 30,
+      "repeat_days": 28,
       "max_repeat_days": 5
     },
     {
@@ -1186,6 +1264,7 @@
       "single_addrs": 15,
       "repeat_rate": 6.2,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -1199,7 +1278,8 @@
       "repeat_addrs": 7,
       "single_addrs": 28,
       "repeat_rate": 20.0,
-      "repeat_tickets": 16,
+      "repeat_tickets": 19,
+      "repeat_days": 16,
       "max_repeat_days": 3
     },
     {
@@ -1213,7 +1293,8 @@
       "repeat_addrs": 13,
       "single_addrs": 31,
       "repeat_rate": 29.5,
-      "repeat_tickets": 48,
+      "repeat_tickets": 55,
+      "repeat_days": 48,
       "max_repeat_days": 12
     },
     {
@@ -1227,7 +1308,8 @@
       "repeat_addrs": 14,
       "single_addrs": 44,
       "repeat_rate": 24.1,
-      "repeat_tickets": 36,
+      "repeat_tickets": 37,
+      "repeat_days": 36,
       "max_repeat_days": 5
     },
     {
@@ -1242,6 +1324,7 @@
       "single_addrs": 2,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -1256,6 +1339,7 @@
       "single_addrs": 14,
       "repeat_rate": 6.7,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -1270,6 +1354,7 @@
       "single_addrs": 20,
       "repeat_rate": 28.6,
       "repeat_tickets": 23,
+      "repeat_days": 23,
       "max_repeat_days": 6
     },
     {
@@ -1283,7 +1368,8 @@
       "repeat_addrs": 7,
       "single_addrs": 15,
       "repeat_rate": 31.8,
-      "repeat_tickets": 19,
+      "repeat_tickets": 21,
+      "repeat_days": 19,
       "max_repeat_days": 4
     },
     {
@@ -1297,7 +1383,8 @@
       "repeat_addrs": 10,
       "single_addrs": 18,
       "repeat_rate": 35.7,
-      "repeat_tickets": 37,
+      "repeat_tickets": 38,
+      "repeat_days": 37,
       "max_repeat_days": 14
     },
     {
@@ -1311,21 +1398,23 @@
       "repeat_addrs": 13,
       "single_addrs": 31,
       "repeat_rate": 29.5,
-      "repeat_tickets": 37,
+      "repeat_tickets": 38,
+      "repeat_days": 37,
       "max_repeat_days": 6
     },
     {
       "smd_id": "7B04",
       "anc_id": "7B",
       "ward": 7,
-      "total": 81,
-      "trash": 71,
+      "total": 82,
+      "trash": 72,
       "recycling": 10,
       "unique_addrs": 47,
       "repeat_addrs": 17,
       "single_addrs": 30,
       "repeat_rate": 36.2,
-      "repeat_tickets": 48,
+      "repeat_tickets": 51,
+      "repeat_days": 49,
       "max_repeat_days": 8
     },
     {
@@ -1339,7 +1428,8 @@
       "repeat_addrs": 15,
       "single_addrs": 47,
       "repeat_rate": 24.2,
-      "repeat_tickets": 43,
+      "repeat_tickets": 45,
+      "repeat_days": 43,
       "max_repeat_days": 8
     },
     {
@@ -1354,20 +1444,22 @@
       "single_addrs": 24,
       "repeat_rate": 14.3,
       "repeat_tickets": 9,
+      "repeat_days": 9,
       "max_repeat_days": 3
     },
     {
       "smd_id": "7B02",
       "anc_id": "7B",
       "ward": 7,
-      "total": 128,
-      "trash": 101,
-      "recycling": 27,
-      "unique_addrs": 74,
+      "total": 131,
+      "trash": 102,
+      "recycling": 29,
+      "unique_addrs": 75,
       "repeat_addrs": 27,
-      "single_addrs": 47,
-      "repeat_rate": 36.5,
-      "repeat_tickets": 75,
+      "single_addrs": 48,
+      "repeat_rate": 36.0,
+      "repeat_tickets": 81,
+      "repeat_days": 77,
       "max_repeat_days": 7
     },
     {
@@ -1382,6 +1474,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -1396,6 +1489,7 @@
       "single_addrs": 11,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -1409,7 +1503,8 @@
       "repeat_addrs": 6,
       "single_addrs": 20,
       "repeat_rate": 23.1,
-      "repeat_tickets": 14,
+      "repeat_tickets": 15,
+      "repeat_days": 14,
       "max_repeat_days": 4
     },
     {
@@ -1424,6 +1519,7 @@
       "single_addrs": 10,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -1437,7 +1533,8 @@
       "repeat_addrs": 13,
       "single_addrs": 25,
       "repeat_rate": 34.2,
-      "repeat_tickets": 33,
+      "repeat_tickets": 40,
+      "repeat_days": 33,
       "max_repeat_days": 3
     },
     {
@@ -1451,13 +1548,14 @@
       "repeat_addrs": 15,
       "single_addrs": 13,
       "repeat_rate": 53.6,
-      "repeat_tickets": 53,
+      "repeat_tickets": 60,
+      "repeat_days": 53,
       "max_repeat_days": 8
     },
     {
       "smd_id": "8F04",
       "anc_id": "8F",
-      "ward": 8,
+      "ward": 6,
       "total": 0,
       "trash": 0,
       "recycling": 0,
@@ -1466,6 +1564,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -1479,7 +1578,8 @@
       "repeat_addrs": 35,
       "single_addrs": 60,
       "repeat_rate": 36.8,
-      "repeat_tickets": 100,
+      "repeat_tickets": 104,
+      "repeat_days": 100,
       "max_repeat_days": 7
     },
     {
@@ -1493,7 +1593,8 @@
       "repeat_addrs": 18,
       "single_addrs": 34,
       "repeat_rate": 34.6,
-      "repeat_tickets": 52,
+      "repeat_tickets": 53,
+      "repeat_days": 52,
       "max_repeat_days": 6
     },
     {
@@ -1508,6 +1609,7 @@
       "single_addrs": 10,
       "repeat_rate": 23.1,
       "repeat_tickets": 6,
+      "repeat_days": 6,
       "max_repeat_days": 2
     },
     {
@@ -1521,35 +1623,38 @@
       "repeat_addrs": 16,
       "single_addrs": 34,
       "repeat_rate": 32.0,
-      "repeat_tickets": 56,
+      "repeat_tickets": 62,
+      "repeat_days": 56,
       "max_repeat_days": 17
     },
     {
       "smd_id": "3D01",
       "anc_id": "3D",
       "ward": 3,
-      "total": 49,
-      "trash": 35,
+      "total": 50,
+      "trash": 36,
       "recycling": 14,
-      "unique_addrs": 31,
+      "unique_addrs": 32,
       "repeat_addrs": 9,
-      "single_addrs": 22,
-      "repeat_rate": 29.0,
+      "single_addrs": 23,
+      "repeat_rate": 28.1,
       "repeat_tickets": 26,
+      "repeat_days": 26,
       "max_repeat_days": 4
     },
     {
       "smd_id": "3D02",
       "anc_id": "3D",
       "ward": 3,
-      "total": 71,
+      "total": 72,
       "trash": 50,
-      "recycling": 21,
-      "unique_addrs": 45,
+      "recycling": 22,
+      "unique_addrs": 46,
       "repeat_addrs": 18,
-      "single_addrs": 27,
-      "repeat_rate": 40.0,
-      "repeat_tickets": 40,
+      "single_addrs": 28,
+      "repeat_rate": 39.1,
+      "repeat_tickets": 41,
+      "repeat_days": 40,
       "max_repeat_days": 4
     },
     {
@@ -1564,6 +1669,7 @@
       "single_addrs": 31,
       "repeat_rate": 24.4,
       "repeat_tickets": 24,
+      "repeat_days": 24,
       "max_repeat_days": 3
     },
     {
@@ -1577,7 +1683,8 @@
       "repeat_addrs": 13,
       "single_addrs": 45,
       "repeat_rate": 22.4,
-      "repeat_tickets": 39,
+      "repeat_tickets": 42,
+      "repeat_days": 39,
       "max_repeat_days": 8
     },
     {
@@ -1591,7 +1698,8 @@
       "repeat_addrs": 7,
       "single_addrs": 20,
       "repeat_rate": 25.9,
-      "repeat_tickets": 16,
+      "repeat_tickets": 17,
+      "repeat_days": 16,
       "max_repeat_days": 3
     },
     {
@@ -1605,7 +1713,8 @@
       "repeat_addrs": 9,
       "single_addrs": 18,
       "repeat_rate": 33.3,
-      "repeat_tickets": 24,
+      "repeat_tickets": 28,
+      "repeat_days": 24,
       "max_repeat_days": 4
     },
     {
@@ -1620,6 +1729,7 @@
       "single_addrs": 4,
       "repeat_rate": 33.3,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -1634,20 +1744,22 @@
       "single_addrs": 2,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
       "smd_id": "4D04",
       "anc_id": "4D",
       "ward": 4,
-      "total": 64,
-      "trash": 57,
+      "total": 65,
+      "trash": 58,
       "recycling": 7,
       "unique_addrs": 41,
       "repeat_addrs": 12,
       "single_addrs": 29,
       "repeat_rate": 29.3,
-      "repeat_tickets": 33,
+      "repeat_tickets": 35,
+      "repeat_days": 33,
       "max_repeat_days": 5
     },
     {
@@ -1662,6 +1774,7 @@
       "single_addrs": 3,
       "repeat_rate": 25.0,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -1676,6 +1789,7 @@
       "single_addrs": 8,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -1689,7 +1803,8 @@
       "repeat_addrs": 19,
       "single_addrs": 32,
       "repeat_rate": 37.3,
-      "repeat_tickets": 47,
+      "repeat_tickets": 51,
+      "repeat_days": 47,
       "max_repeat_days": 5
     },
     {
@@ -1704,6 +1819,7 @@
       "single_addrs": 24,
       "repeat_rate": 29.4,
       "repeat_tickets": 22,
+      "repeat_days": 22,
       "max_repeat_days": 3
     },
     {
@@ -1718,6 +1834,7 @@
       "single_addrs": 10,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -1731,7 +1848,8 @@
       "repeat_addrs": 1,
       "single_addrs": 0,
       "repeat_rate": 100.0,
-      "repeat_tickets": 4,
+      "repeat_tickets": 5,
+      "repeat_days": 4,
       "max_repeat_days": 4
     },
     {
@@ -1746,6 +1864,7 @@
       "single_addrs": 14,
       "repeat_rate": 17.6,
       "repeat_tickets": 11,
+      "repeat_days": 11,
       "max_repeat_days": 5
     },
     {
@@ -1759,7 +1878,8 @@
       "repeat_addrs": 9,
       "single_addrs": 25,
       "repeat_rate": 26.5,
-      "repeat_tickets": 22,
+      "repeat_tickets": 23,
+      "repeat_days": 22,
       "max_repeat_days": 3
     },
     {
@@ -1773,7 +1893,8 @@
       "repeat_addrs": 13,
       "single_addrs": 24,
       "repeat_rate": 35.1,
-      "repeat_tickets": 34,
+      "repeat_tickets": 37,
+      "repeat_days": 34,
       "max_repeat_days": 10
     },
     {
@@ -1788,20 +1909,22 @@
       "single_addrs": 21,
       "repeat_rate": 16.0,
       "repeat_tickets": 9,
+      "repeat_days": 9,
       "max_repeat_days": 3
     },
     {
       "smd_id": "8A05",
       "anc_id": "8A",
       "ward": 8,
-      "total": 50,
-      "trash": 35,
+      "total": 51,
+      "trash": 36,
       "recycling": 15,
       "unique_addrs": 27,
-      "repeat_addrs": 9,
-      "single_addrs": 18,
-      "repeat_rate": 33.3,
-      "repeat_tickets": 30,
+      "repeat_addrs": 10,
+      "single_addrs": 17,
+      "repeat_rate": 37.0,
+      "repeat_tickets": 34,
+      "repeat_days": 32,
       "max_repeat_days": 7
     },
     {
@@ -1815,7 +1938,8 @@
       "repeat_addrs": 12,
       "single_addrs": 31,
       "repeat_rate": 27.9,
-      "repeat_tickets": 43,
+      "repeat_tickets": 44,
+      "repeat_days": 43,
       "max_repeat_days": 11
     },
     {
@@ -1830,6 +1954,7 @@
       "single_addrs": 3,
       "repeat_rate": 25.0,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -1844,6 +1969,7 @@
       "single_addrs": 2,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -1857,7 +1983,8 @@
       "repeat_addrs": 25,
       "single_addrs": 27,
       "repeat_rate": 48.1,
-      "repeat_tickets": 85,
+      "repeat_tickets": 96,
+      "repeat_days": 85,
       "max_repeat_days": 10
     },
     {
@@ -1872,6 +1999,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -1886,6 +2014,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -1900,6 +2029,7 @@
       "single_addrs": 7,
       "repeat_rate": 22.2,
       "repeat_tickets": 5,
+      "repeat_days": 5,
       "max_repeat_days": 3
     },
     {
@@ -1913,7 +2043,8 @@
       "repeat_addrs": 12,
       "single_addrs": 45,
       "repeat_rate": 21.1,
-      "repeat_tickets": 25,
+      "repeat_tickets": 27,
+      "repeat_days": 25,
       "max_repeat_days": 3
     },
     {
@@ -1928,20 +2059,22 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
       "smd_id": "1E02",
       "anc_id": "1E",
       "ward": 1,
-      "total": 79,
+      "total": 80,
       "trash": 60,
-      "recycling": 19,
-      "unique_addrs": 44,
+      "recycling": 20,
+      "unique_addrs": 45,
       "repeat_addrs": 18,
-      "single_addrs": 26,
-      "repeat_rate": 40.9,
-      "repeat_tickets": 48,
+      "single_addrs": 27,
+      "repeat_rate": 40.0,
+      "repeat_tickets": 52,
+      "repeat_days": 48,
       "max_repeat_days": 8
     },
     {
@@ -1956,6 +2089,7 @@
       "single_addrs": 9,
       "repeat_rate": 10.0,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -1969,7 +2103,8 @@
       "repeat_addrs": 6,
       "single_addrs": 23,
       "repeat_rate": 20.7,
-      "repeat_tickets": 18,
+      "repeat_tickets": 19,
+      "repeat_days": 18,
       "max_repeat_days": 5
     },
     {
@@ -1984,21 +2119,23 @@
       "single_addrs": 2,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
       "smd_id": "3B05",
       "anc_id": "3B",
       "ward": 3,
-      "total": 17,
+      "total": 18,
       "trash": 12,
-      "recycling": 5,
+      "recycling": 6,
       "unique_addrs": 14,
       "repeat_addrs": 2,
       "single_addrs": 12,
       "repeat_rate": 14.3,
-      "repeat_tickets": 4,
-      "max_repeat_days": 2
+      "repeat_tickets": 5,
+      "repeat_days": 5,
+      "max_repeat_days": 3
     },
     {
       "smd_id": "3B02",
@@ -2011,7 +2148,8 @@
       "repeat_addrs": 6,
       "single_addrs": 17,
       "repeat_rate": 26.1,
-      "repeat_tickets": 16,
+      "repeat_tickets": 18,
+      "repeat_days": 16,
       "max_repeat_days": 4
     },
     {
@@ -2025,7 +2163,8 @@
       "repeat_addrs": 2,
       "single_addrs": 3,
       "repeat_rate": 40.0,
-      "repeat_tickets": 5,
+      "repeat_tickets": 6,
+      "repeat_days": 5,
       "max_repeat_days": 3
     },
     {
@@ -2039,7 +2178,8 @@
       "repeat_addrs": 17,
       "single_addrs": 20,
       "repeat_rate": 45.9,
-      "repeat_tickets": 52,
+      "repeat_tickets": 56,
+      "repeat_days": 52,
       "max_repeat_days": 7
     },
     {
@@ -2054,6 +2194,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -2067,7 +2208,8 @@
       "repeat_addrs": 28,
       "single_addrs": 67,
       "repeat_rate": 29.5,
-      "repeat_tickets": 75,
+      "repeat_tickets": 77,
+      "repeat_days": 75,
       "max_repeat_days": 6
     },
     {
@@ -2081,7 +2223,8 @@
       "repeat_addrs": 14,
       "single_addrs": 26,
       "repeat_rate": 35.0,
-      "repeat_tickets": 68,
+      "repeat_tickets": 73,
+      "repeat_days": 68,
       "max_repeat_days": 14
     },
     {
@@ -2095,7 +2238,8 @@
       "repeat_addrs": 19,
       "single_addrs": 46,
       "repeat_rate": 29.2,
-      "repeat_tickets": 61,
+      "repeat_tickets": 64,
+      "repeat_days": 61,
       "max_repeat_days": 9
     },
     {
@@ -2109,7 +2253,8 @@
       "repeat_addrs": 5,
       "single_addrs": 23,
       "repeat_rate": 17.9,
-      "repeat_tickets": 12,
+      "repeat_tickets": 13,
+      "repeat_days": 12,
       "max_repeat_days": 4
     },
     {
@@ -2124,6 +2269,7 @@
       "single_addrs": 16,
       "repeat_rate": 27.3,
       "repeat_tickets": 12,
+      "repeat_days": 12,
       "max_repeat_days": 2
     },
     {
@@ -2138,6 +2284,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -2152,6 +2299,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -2165,21 +2313,23 @@
       "repeat_addrs": 12,
       "single_addrs": 46,
       "repeat_rate": 20.7,
-      "repeat_tickets": 32,
+      "repeat_tickets": 35,
+      "repeat_days": 32,
       "max_repeat_days": 5
     },
     {
       "smd_id": "4D07",
       "anc_id": "4D",
       "ward": 4,
-      "total": 44,
+      "total": 45,
       "trash": 26,
-      "recycling": 18,
-      "unique_addrs": 30,
+      "recycling": 19,
+      "unique_addrs": 31,
       "repeat_addrs": 8,
-      "single_addrs": 22,
-      "repeat_rate": 26.7,
-      "repeat_tickets": 20,
+      "single_addrs": 23,
+      "repeat_rate": 25.8,
+      "repeat_tickets": 21,
+      "repeat_days": 20,
       "max_repeat_days": 3
     },
     {
@@ -2194,6 +2344,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2208,6 +2359,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -2222,6 +2374,7 @@
       "single_addrs": 1,
       "repeat_rate": 75.0,
       "repeat_tickets": 9,
+      "repeat_days": 9,
       "max_repeat_days": 4
     },
     {
@@ -2235,7 +2388,8 @@
       "repeat_addrs": 20,
       "single_addrs": 47,
       "repeat_rate": 29.9,
-      "repeat_tickets": 53,
+      "repeat_tickets": 56,
+      "repeat_days": 53,
       "max_repeat_days": 4
     },
     {
@@ -2250,6 +2404,7 @@
       "single_addrs": 20,
       "repeat_rate": 23.1,
       "repeat_tickets": 17,
+      "repeat_days": 17,
       "max_repeat_days": 5
     },
     {
@@ -2263,7 +2418,8 @@
       "repeat_addrs": 13,
       "single_addrs": 45,
       "repeat_rate": 22.4,
-      "repeat_tickets": 30,
+      "repeat_tickets": 33,
+      "repeat_days": 30,
       "max_repeat_days": 5
     },
     {
@@ -2277,7 +2433,8 @@
       "repeat_addrs": 8,
       "single_addrs": 30,
       "repeat_rate": 21.1,
-      "repeat_tickets": 21,
+      "repeat_tickets": 24,
+      "repeat_days": 21,
       "max_repeat_days": 6
     },
     {
@@ -2291,7 +2448,8 @@
       "repeat_addrs": 22,
       "single_addrs": 33,
       "repeat_rate": 40.0,
-      "repeat_tickets": 62,
+      "repeat_tickets": 65,
+      "repeat_days": 62,
       "max_repeat_days": 6
     },
     {
@@ -2305,7 +2463,8 @@
       "repeat_addrs": 8,
       "single_addrs": 42,
       "repeat_rate": 16.0,
-      "repeat_tickets": 23,
+      "repeat_tickets": 26,
+      "repeat_days": 23,
       "max_repeat_days": 8
     },
     {
@@ -2320,6 +2479,7 @@
       "single_addrs": 31,
       "repeat_rate": 22.5,
       "repeat_tickets": 26,
+      "repeat_days": 26,
       "max_repeat_days": 5
     },
     {
@@ -2334,6 +2494,7 @@
       "single_addrs": 21,
       "repeat_rate": 25.0,
       "repeat_tickets": 16,
+      "repeat_days": 16,
       "max_repeat_days": 3
     },
     {
@@ -2348,6 +2509,7 @@
       "single_addrs": 6,
       "repeat_rate": 40.0,
       "repeat_tickets": 10,
+      "repeat_days": 10,
       "max_repeat_days": 3
     },
     {
@@ -2362,6 +2524,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2376,6 +2539,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2389,7 +2553,8 @@
       "repeat_addrs": 40,
       "single_addrs": 67,
       "repeat_rate": 37.4,
-      "repeat_tickets": 111,
+      "repeat_tickets": 113,
+      "repeat_days": 111,
       "max_repeat_days": 6
     },
     {
@@ -2404,6 +2569,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -2417,7 +2583,8 @@
       "repeat_addrs": 8,
       "single_addrs": 16,
       "repeat_rate": 33.3,
-      "repeat_tickets": 33,
+      "repeat_tickets": 37,
+      "repeat_days": 33,
       "max_repeat_days": 12
     },
     {
@@ -2432,20 +2599,22 @@
       "single_addrs": 14,
       "repeat_rate": 12.5,
       "repeat_tickets": 6,
+      "repeat_days": 6,
       "max_repeat_days": 4
     },
     {
       "smd_id": "4C06",
       "anc_id": "4C",
       "ward": 4,
-      "total": 100,
-      "trash": 60,
+      "total": 99,
+      "trash": 59,
       "recycling": 40,
-      "unique_addrs": 42,
+      "unique_addrs": 41,
       "repeat_addrs": 17,
-      "single_addrs": 25,
-      "repeat_rate": 40.5,
-      "repeat_tickets": 65,
+      "single_addrs": 24,
+      "repeat_rate": 41.5,
+      "repeat_tickets": 72,
+      "repeat_days": 65,
       "max_repeat_days": 11
     },
     {
@@ -2459,7 +2628,8 @@
       "repeat_addrs": 12,
       "single_addrs": 35,
       "repeat_rate": 25.5,
-      "repeat_tickets": 30,
+      "repeat_tickets": 31,
+      "repeat_days": 30,
       "max_repeat_days": 6
     },
     {
@@ -2473,35 +2643,38 @@
       "repeat_addrs": 9,
       "single_addrs": 22,
       "repeat_rate": 29.0,
-      "repeat_tickets": 35,
+      "repeat_tickets": 38,
+      "repeat_days": 35,
       "max_repeat_days": 8
     },
     {
       "smd_id": "3/4G03",
       "anc_id": "3/4G",
       "ward": 4,
-      "total": 129,
+      "total": 130,
       "trash": 63,
-      "recycling": 66,
+      "recycling": 67,
       "unique_addrs": 82,
       "repeat_addrs": 26,
       "single_addrs": 56,
       "repeat_rate": 31.7,
-      "repeat_tickets": 70,
+      "repeat_tickets": 72,
+      "repeat_days": 70,
       "max_repeat_days": 5
     },
     {
       "smd_id": "3/4G04",
       "anc_id": "3/4G",
       "ward": 4,
-      "total": 224,
-      "trash": 181,
+      "total": 223,
+      "trash": 180,
       "recycling": 43,
       "unique_addrs": 100,
-      "repeat_addrs": 50,
-      "single_addrs": 50,
-      "repeat_rate": 50.0,
-      "repeat_tickets": 170,
+      "repeat_addrs": 49,
+      "single_addrs": 51,
+      "repeat_rate": 49.0,
+      "repeat_tickets": 171,
+      "repeat_days": 168,
       "max_repeat_days": 10
     },
     {
@@ -2516,6 +2689,7 @@
       "single_addrs": 6,
       "repeat_rate": 25.0,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -2530,6 +2704,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2544,6 +2719,7 @@
       "single_addrs": 15,
       "repeat_rate": 11.8,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -2558,6 +2734,7 @@
       "single_addrs": 5,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2572,6 +2749,7 @@
       "single_addrs": 10,
       "repeat_rate": 9.1,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -2586,6 +2764,7 @@
       "single_addrs": 5,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2599,7 +2778,8 @@
       "repeat_addrs": 6,
       "single_addrs": 22,
       "repeat_rate": 21.4,
-      "repeat_tickets": 14,
+      "repeat_tickets": 15,
+      "repeat_days": 14,
       "max_repeat_days": 3
     },
     {
@@ -2613,7 +2793,8 @@
       "repeat_addrs": 9,
       "single_addrs": 11,
       "repeat_rate": 45.0,
-      "repeat_tickets": 23,
+      "repeat_tickets": 24,
+      "repeat_days": 23,
       "max_repeat_days": 4
     },
     {
@@ -2628,6 +2809,7 @@
       "single_addrs": 15,
       "repeat_rate": 11.8,
       "repeat_tickets": 6,
+      "repeat_days": 6,
       "max_repeat_days": 4
     },
     {
@@ -2641,7 +2823,8 @@
       "repeat_addrs": 21,
       "single_addrs": 46,
       "repeat_rate": 31.3,
-      "repeat_tickets": 63,
+      "repeat_tickets": 67,
+      "repeat_days": 63,
       "max_repeat_days": 7
     },
     {
@@ -2656,6 +2839,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2669,7 +2853,8 @@
       "repeat_addrs": 5,
       "single_addrs": 1,
       "repeat_rate": 83.3,
-      "repeat_tickets": 19,
+      "repeat_tickets": 20,
+      "repeat_days": 19,
       "max_repeat_days": 6
     },
     {
@@ -2683,7 +2868,8 @@
       "repeat_addrs": 2,
       "single_addrs": 4,
       "repeat_rate": 33.3,
-      "repeat_tickets": 4,
+      "repeat_tickets": 5,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -2697,7 +2883,8 @@
       "repeat_addrs": 9,
       "single_addrs": 18,
       "repeat_rate": 33.3,
-      "repeat_tickets": 30,
+      "repeat_tickets": 34,
+      "repeat_days": 30,
       "max_repeat_days": 10
     },
     {
@@ -2712,6 +2899,7 @@
       "single_addrs": 7,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2726,20 +2914,22 @@
       "single_addrs": 6,
       "repeat_rate": 25.0,
       "repeat_tickets": 5,
+      "repeat_days": 5,
       "max_repeat_days": 3
     },
     {
       "smd_id": "1C08",
       "anc_id": "1C",
       "ward": 1,
-      "total": 4,
-      "trash": 4,
+      "total": 3,
+      "trash": 3,
       "recycling": 0,
-      "unique_addrs": 4,
+      "unique_addrs": 3,
       "repeat_addrs": 0,
-      "single_addrs": 4,
+      "single_addrs": 3,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2753,7 +2943,8 @@
       "repeat_addrs": 13,
       "single_addrs": 13,
       "repeat_rate": 50.0,
-      "repeat_tickets": 48,
+      "repeat_tickets": 51,
+      "repeat_days": 48,
       "max_repeat_days": 9
     },
     {
@@ -2768,6 +2959,7 @@
       "single_addrs": 1,
       "repeat_rate": 75.0,
       "repeat_tickets": 8,
+      "repeat_days": 8,
       "max_repeat_days": 3
     },
     {
@@ -2781,7 +2973,8 @@
       "repeat_addrs": 3,
       "single_addrs": 16,
       "repeat_rate": 15.8,
-      "repeat_tickets": 9,
+      "repeat_tickets": 11,
+      "repeat_days": 9,
       "max_repeat_days": 4
     },
     {
@@ -2795,7 +2988,8 @@
       "repeat_addrs": 9,
       "single_addrs": 21,
       "repeat_rate": 30.0,
-      "repeat_tickets": 21,
+      "repeat_tickets": 22,
+      "repeat_days": 21,
       "max_repeat_days": 4
     },
     {
@@ -2809,7 +3003,8 @@
       "repeat_addrs": 8,
       "single_addrs": 26,
       "repeat_rate": 23.5,
-      "repeat_tickets": 17,
+      "repeat_tickets": 18,
+      "repeat_days": 17,
       "max_repeat_days": 3
     },
     {
@@ -2824,6 +3019,7 @@
       "single_addrs": 17,
       "repeat_rate": 29.2,
       "repeat_tickets": 16,
+      "repeat_days": 16,
       "max_repeat_days": 3
     },
     {
@@ -2831,14 +3027,15 @@
       "anc_id": "3/4G",
       "ward": 3,
       "total": 132,
-      "trash": 63,
-      "recycling": 69,
+      "trash": 62,
+      "recycling": 70,
       "unique_addrs": 68,
       "repeat_addrs": 27,
       "single_addrs": 41,
       "repeat_rate": 39.7,
-      "repeat_tickets": 85,
-      "max_repeat_days": 9
+      "repeat_tickets": 90,
+      "repeat_days": 85,
+      "max_repeat_days": 8
     },
     {
       "smd_id": "3A05",
@@ -2852,6 +3049,7 @@
       "single_addrs": 3,
       "repeat_rate": 40.0,
       "repeat_tickets": 5,
+      "repeat_days": 5,
       "max_repeat_days": 3
     },
     {
@@ -2866,6 +3064,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2880,6 +3079,7 @@
       "single_addrs": 7,
       "repeat_rate": 12.5,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -2894,6 +3094,7 @@
       "single_addrs": 3,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -2907,7 +3108,8 @@
       "repeat_addrs": 9,
       "single_addrs": 26,
       "repeat_rate": 25.7,
-      "repeat_tickets": 19,
+      "repeat_tickets": 20,
+      "repeat_days": 19,
       "max_repeat_days": 3
     },
     {
@@ -2922,6 +3124,7 @@
       "single_addrs": 37,
       "repeat_rate": 36.2,
       "repeat_tickets": 54,
+      "repeat_days": 54,
       "max_repeat_days": 4
     },
     {
@@ -2936,6 +3139,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -2950,6 +3154,7 @@
       "single_addrs": 24,
       "repeat_rate": 14.3,
       "repeat_tickets": 12,
+      "repeat_days": 12,
       "max_repeat_days": 4
     },
     {
@@ -2964,6 +3169,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -2977,7 +3183,8 @@
       "repeat_addrs": 4,
       "single_addrs": 12,
       "repeat_rate": 25.0,
-      "repeat_tickets": 9,
+      "repeat_tickets": 10,
+      "repeat_days": 9,
       "max_repeat_days": 3
     },
     {
@@ -2992,6 +3199,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -3006,6 +3214,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -3020,6 +3229,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -3033,7 +3243,8 @@
       "repeat_addrs": 1,
       "single_addrs": 0,
       "repeat_rate": 100.0,
-      "repeat_tickets": 3,
+      "repeat_tickets": 5,
+      "repeat_days": 3,
       "max_repeat_days": 3
     },
     {
@@ -3047,22 +3258,24 @@
       "repeat_addrs": 2,
       "single_addrs": 8,
       "repeat_rate": 20.0,
-      "repeat_tickets": 6,
+      "repeat_tickets": 7,
+      "repeat_days": 6,
       "max_repeat_days": 4
     },
     {
       "smd_id": "2F04",
       "anc_id": "2F",
       "ward": 2,
-      "total": 24,
-      "trash": 20,
+      "total": 25,
+      "trash": 21,
       "recycling": 4,
       "unique_addrs": 7,
       "repeat_addrs": 3,
       "single_addrs": 4,
       "repeat_rate": 42.9,
-      "repeat_tickets": 17,
-      "max_repeat_days": 9
+      "repeat_tickets": 21,
+      "repeat_days": 18,
+      "max_repeat_days": 10
     },
     {
       "smd_id": "3F01",
@@ -3075,7 +3288,8 @@
       "repeat_addrs": 13,
       "single_addrs": 18,
       "repeat_rate": 41.9,
-      "repeat_tickets": 32,
+      "repeat_tickets": 33,
+      "repeat_days": 32,
       "max_repeat_days": 4
     },
     {
@@ -3090,6 +3304,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -3103,7 +3318,8 @@
       "repeat_addrs": 38,
       "single_addrs": 49,
       "repeat_rate": 43.7,
-      "repeat_tickets": 126,
+      "repeat_tickets": 131,
+      "repeat_days": 126,
       "max_repeat_days": 10
     },
     {
@@ -3117,7 +3333,8 @@
       "repeat_addrs": 5,
       "single_addrs": 5,
       "repeat_rate": 50.0,
-      "repeat_tickets": 16,
+      "repeat_tickets": 17,
+      "repeat_days": 16,
       "max_repeat_days": 5
     },
     {
@@ -3132,20 +3349,22 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
       "smd_id": "5D04",
       "anc_id": "5D",
       "ward": 5,
-      "total": 56,
-      "trash": 40,
+      "total": 57,
+      "trash": 41,
       "recycling": 16,
       "unique_addrs": 39,
       "repeat_addrs": 9,
       "single_addrs": 30,
       "repeat_rate": 23.1,
-      "repeat_tickets": 22,
+      "repeat_tickets": 24,
+      "repeat_days": 22,
       "max_repeat_days": 4
     },
     {
@@ -3160,6 +3379,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -3173,22 +3393,24 @@
       "repeat_addrs": 13,
       "single_addrs": 48,
       "repeat_rate": 21.3,
-      "repeat_tickets": 42,
+      "repeat_tickets": 47,
+      "repeat_days": 42,
       "max_repeat_days": 7
     },
     {
       "smd_id": "8E01",
       "anc_id": "8E",
       "ward": 8,
-      "total": 33,
-      "trash": 31,
+      "total": 34,
+      "trash": 32,
       "recycling": 2,
       "unique_addrs": 13,
       "repeat_addrs": 4,
       "single_addrs": 9,
       "repeat_rate": 30.8,
-      "repeat_tickets": 22,
-      "max_repeat_days": 14
+      "repeat_tickets": 24,
+      "repeat_days": 23,
+      "max_repeat_days": 15
     },
     {
       "smd_id": "2F08",
@@ -3202,6 +3424,7 @@
       "single_addrs": 4,
       "repeat_rate": 20.0,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -3215,7 +3438,8 @@
       "repeat_addrs": 7,
       "single_addrs": 14,
       "repeat_rate": 33.3,
-      "repeat_tickets": 29,
+      "repeat_tickets": 30,
+      "repeat_days": 29,
       "max_repeat_days": 8
     },
     {
@@ -3229,21 +3453,23 @@
       "repeat_addrs": 9,
       "single_addrs": 21,
       "repeat_rate": 30.0,
-      "repeat_tickets": 22,
+      "repeat_tickets": 23,
+      "repeat_days": 22,
       "max_repeat_days": 4
     },
     {
       "smd_id": "8E09",
       "anc_id": "8E",
       "ward": 8,
-      "total": 16,
-      "trash": 15,
+      "total": 15,
+      "trash": 14,
       "recycling": 1,
-      "unique_addrs": 11,
+      "unique_addrs": 10,
       "repeat_addrs": 1,
-      "single_addrs": 10,
-      "repeat_rate": 9.1,
+      "single_addrs": 9,
+      "repeat_rate": 10.0,
       "repeat_tickets": 5,
+      "repeat_days": 5,
       "max_repeat_days": 5
     },
     {
@@ -3258,6 +3484,7 @@
       "single_addrs": 18,
       "repeat_rate": 14.3,
       "repeat_tickets": 6,
+      "repeat_days": 6,
       "max_repeat_days": 2
     },
     {
@@ -3272,6 +3499,7 @@
       "single_addrs": 8,
       "repeat_rate": 38.5,
       "repeat_tickets": 16,
+      "repeat_days": 16,
       "max_repeat_days": 5
     },
     {
@@ -3286,6 +3514,7 @@
       "single_addrs": 9,
       "repeat_rate": 40.0,
       "repeat_tickets": 15,
+      "repeat_days": 15,
       "max_repeat_days": 5
     },
     {
@@ -3300,6 +3529,7 @@
       "single_addrs": 8,
       "repeat_rate": 27.3,
       "repeat_tickets": 12,
+      "repeat_days": 12,
       "max_repeat_days": 8
     },
     {
@@ -3313,7 +3543,8 @@
       "repeat_addrs": 5,
       "single_addrs": 7,
       "repeat_rate": 41.7,
-      "repeat_tickets": 12,
+      "repeat_tickets": 13,
+      "repeat_days": 12,
       "max_repeat_days": 4
     },
     {
@@ -3327,7 +3558,8 @@
       "repeat_addrs": 5,
       "single_addrs": 9,
       "repeat_rate": 35.7,
-      "repeat_tickets": 19,
+      "repeat_tickets": 21,
+      "repeat_days": 19,
       "max_repeat_days": 9
     },
     {
@@ -3341,7 +3573,8 @@
       "repeat_addrs": 1,
       "single_addrs": 0,
       "repeat_rate": 100.0,
-      "repeat_tickets": 3,
+      "repeat_tickets": 5,
+      "repeat_days": 3,
       "max_repeat_days": 3
     },
     {
@@ -3355,7 +3588,8 @@
       "repeat_addrs": 2,
       "single_addrs": 4,
       "repeat_rate": 33.3,
-      "repeat_tickets": 20,
+      "repeat_tickets": 25,
+      "repeat_days": 20,
       "max_repeat_days": 15
     },
     {
@@ -3369,7 +3603,8 @@
       "repeat_addrs": 3,
       "single_addrs": 20,
       "repeat_rate": 13.0,
-      "repeat_tickets": 10,
+      "repeat_tickets": 12,
+      "repeat_days": 10,
       "max_repeat_days": 5
     },
     {
@@ -3384,6 +3619,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -3397,21 +3633,23 @@
       "repeat_addrs": 6,
       "single_addrs": 14,
       "repeat_rate": 30.0,
-      "repeat_tickets": 15,
+      "repeat_tickets": 16,
+      "repeat_days": 15,
       "max_repeat_days": 4
     },
     {
       "smd_id": "2B01",
       "anc_id": "2B",
       "ward": 2,
-      "total": 131,
-      "trash": 90,
+      "total": 132,
+      "trash": 91,
       "recycling": 41,
-      "unique_addrs": 42,
+      "unique_addrs": 43,
       "repeat_addrs": 18,
-      "single_addrs": 24,
-      "repeat_rate": 42.9,
-      "repeat_tickets": 95,
+      "single_addrs": 25,
+      "repeat_rate": 41.9,
+      "repeat_tickets": 107,
+      "repeat_days": 95,
       "max_repeat_days": 13
     },
     {
@@ -3426,6 +3664,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -3439,7 +3678,8 @@
       "repeat_addrs": 9,
       "single_addrs": 18,
       "repeat_rate": 33.3,
-      "repeat_tickets": 23,
+      "repeat_tickets": 26,
+      "repeat_days": 23,
       "max_repeat_days": 7
     },
     {
@@ -3454,6 +3694,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -3468,20 +3709,22 @@
       "single_addrs": 2,
       "repeat_rate": 33.3,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
       "smd_id": "1D03",
       "anc_id": "1D",
       "ward": 1,
-      "total": 35,
-      "trash": 22,
+      "total": 36,
+      "trash": 23,
       "recycling": 13,
       "unique_addrs": 26,
       "repeat_addrs": 5,
       "single_addrs": 21,
       "repeat_rate": 19.2,
       "repeat_tickets": 14,
+      "repeat_days": 14,
       "max_repeat_days": 5
     },
     {
@@ -3495,7 +3738,8 @@
       "repeat_addrs": 10,
       "single_addrs": 33,
       "repeat_rate": 23.3,
-      "repeat_tickets": 26,
+      "repeat_tickets": 29,
+      "repeat_days": 26,
       "max_repeat_days": 3
     },
     {
@@ -3509,7 +3753,8 @@
       "repeat_addrs": 16,
       "single_addrs": 45,
       "repeat_rate": 26.2,
-      "repeat_tickets": 38,
+      "repeat_tickets": 40,
+      "repeat_days": 38,
       "max_repeat_days": 6
     },
     {
@@ -3523,7 +3768,8 @@
       "repeat_addrs": 11,
       "single_addrs": 10,
       "repeat_rate": 52.4,
-      "repeat_tickets": 26,
+      "repeat_tickets": 27,
+      "repeat_days": 26,
       "max_repeat_days": 4
     },
     {
@@ -3538,6 +3784,7 @@
       "single_addrs": 11,
       "repeat_rate": 15.4,
       "repeat_tickets": 5,
+      "repeat_days": 5,
       "max_repeat_days": 3
     },
     {
@@ -3551,7 +3798,8 @@
       "repeat_addrs": 10,
       "single_addrs": 10,
       "repeat_rate": 50.0,
-      "repeat_tickets": 23,
+      "repeat_tickets": 25,
+      "repeat_days": 23,
       "max_repeat_days": 3
     },
     {
@@ -3565,7 +3813,8 @@
       "repeat_addrs": 11,
       "single_addrs": 20,
       "repeat_rate": 35.5,
-      "repeat_tickets": 28,
+      "repeat_tickets": 31,
+      "repeat_days": 28,
       "max_repeat_days": 6
     },
     {
@@ -3580,6 +3829,7 @@
       "single_addrs": 20,
       "repeat_rate": 28.6,
       "repeat_tickets": 20,
+      "repeat_days": 20,
       "max_repeat_days": 4
     },
     {
@@ -3594,6 +3844,7 @@
       "single_addrs": 15,
       "repeat_rate": 11.8,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -3607,7 +3858,8 @@
       "repeat_addrs": 12,
       "single_addrs": 19,
       "repeat_rate": 38.7,
-      "repeat_tickets": 47,
+      "repeat_tickets": 48,
+      "repeat_days": 47,
       "max_repeat_days": 10
     },
     {
@@ -3621,7 +3873,8 @@
       "repeat_addrs": 35,
       "single_addrs": 47,
       "repeat_rate": 42.7,
-      "repeat_tickets": 118,
+      "repeat_tickets": 125,
+      "repeat_days": 118,
       "max_repeat_days": 13
     },
     {
@@ -3635,21 +3888,23 @@
       "repeat_addrs": 6,
       "single_addrs": 18,
       "repeat_rate": 25.0,
-      "repeat_tickets": 15,
+      "repeat_tickets": 17,
+      "repeat_days": 15,
       "max_repeat_days": 4
     },
     {
       "smd_id": "8D01",
       "anc_id": "8D",
       "ward": 8,
-      "total": 38,
-      "trash": 26,
+      "total": 37,
+      "trash": 25,
       "recycling": 12,
       "unique_addrs": 22,
-      "repeat_addrs": 7,
-      "single_addrs": 15,
-      "repeat_rate": 31.8,
-      "repeat_tickets": 23,
+      "repeat_addrs": 6,
+      "single_addrs": 16,
+      "repeat_rate": 27.3,
+      "repeat_tickets": 21,
+      "repeat_days": 21,
       "max_repeat_days": 11
     },
     {
@@ -3663,7 +3918,8 @@
       "repeat_addrs": 4,
       "single_addrs": 19,
       "repeat_rate": 17.4,
-      "repeat_tickets": 14,
+      "repeat_tickets": 15,
+      "repeat_days": 14,
       "max_repeat_days": 5
     },
     {
@@ -3678,6 +3934,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -3692,20 +3949,22 @@
       "single_addrs": 27,
       "repeat_rate": 35.7,
       "repeat_tickets": 42,
+      "repeat_days": 42,
       "max_repeat_days": 5
     },
     {
       "smd_id": "4E06",
       "anc_id": "4E",
       "ward": 4,
-      "total": 61,
+      "total": 62,
       "trash": 44,
-      "recycling": 17,
-      "unique_addrs": 45,
+      "recycling": 18,
+      "unique_addrs": 46,
       "repeat_addrs": 8,
-      "single_addrs": 37,
-      "repeat_rate": 17.8,
-      "repeat_tickets": 17,
+      "single_addrs": 38,
+      "repeat_rate": 17.4,
+      "repeat_tickets": 20,
+      "repeat_days": 17,
       "max_repeat_days": 3
     },
     {
@@ -3719,7 +3978,8 @@
       "repeat_addrs": 25,
       "single_addrs": 42,
       "repeat_rate": 37.3,
-      "repeat_tickets": 72,
+      "repeat_tickets": 75,
+      "repeat_days": 72,
       "max_repeat_days": 8
     },
     {
@@ -3734,6 +3994,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -3748,6 +4009,7 @@
       "single_addrs": 19,
       "repeat_rate": 29.6,
       "repeat_tickets": 21,
+      "repeat_days": 21,
       "max_repeat_days": 4
     },
     {
@@ -3762,6 +4024,7 @@
       "single_addrs": 1,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -3776,6 +4039,7 @@
       "single_addrs": 10,
       "repeat_rate": 9.1,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -3789,7 +4053,8 @@
       "repeat_addrs": 14,
       "single_addrs": 16,
       "repeat_rate": 46.7,
-      "repeat_tickets": 31,
+      "repeat_tickets": 34,
+      "repeat_days": 31,
       "max_repeat_days": 3
     },
     {
@@ -3803,21 +4068,23 @@
       "repeat_addrs": 9,
       "single_addrs": 18,
       "repeat_rate": 33.3,
-      "repeat_tickets": 24,
+      "repeat_tickets": 26,
+      "repeat_days": 24,
       "max_repeat_days": 8
     },
     {
       "smd_id": "5C07",
       "anc_id": "5C",
       "ward": 5,
-      "total": 87,
-      "trash": 39,
+      "total": 86,
+      "trash": 38,
       "recycling": 48,
-      "unique_addrs": 56,
+      "unique_addrs": 55,
       "repeat_addrs": 16,
-      "single_addrs": 40,
-      "repeat_rate": 28.6,
-      "repeat_tickets": 41,
+      "single_addrs": 39,
+      "repeat_rate": 29.1,
+      "repeat_tickets": 47,
+      "repeat_days": 41,
       "max_repeat_days": 8
     },
     {
@@ -3831,7 +4098,8 @@
       "repeat_addrs": 6,
       "single_addrs": 6,
       "repeat_rate": 50.0,
-      "repeat_tickets": 18,
+      "repeat_tickets": 19,
+      "repeat_days": 18,
       "max_repeat_days": 7
     },
     {
@@ -3846,6 +4114,7 @@
       "single_addrs": 29,
       "repeat_rate": 6.5,
       "repeat_tickets": 7,
+      "repeat_days": 7,
       "max_repeat_days": 5
     },
     {
@@ -3859,7 +4128,8 @@
       "repeat_addrs": 5,
       "single_addrs": 10,
       "repeat_rate": 33.3,
-      "repeat_tickets": 31,
+      "repeat_tickets": 34,
+      "repeat_days": 31,
       "max_repeat_days": 11
     },
     {
@@ -3874,6 +4144,7 @@
       "single_addrs": 10,
       "repeat_rate": 28.6,
       "repeat_tickets": 10,
+      "repeat_days": 10,
       "max_repeat_days": 3
     },
     {
@@ -3888,6 +4159,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -3901,7 +4173,8 @@
       "repeat_addrs": 20,
       "single_addrs": 34,
       "repeat_rate": 37.0,
-      "repeat_tickets": 55,
+      "repeat_tickets": 62,
+      "repeat_days": 55,
       "max_repeat_days": 8
     },
     {
@@ -3915,7 +4188,8 @@
       "repeat_addrs": 8,
       "single_addrs": 29,
       "repeat_rate": 21.6,
-      "repeat_tickets": 25,
+      "repeat_tickets": 27,
+      "repeat_days": 25,
       "max_repeat_days": 5
     },
     {
@@ -3930,21 +4204,23 @@
       "single_addrs": 19,
       "repeat_rate": 24.0,
       "repeat_tickets": 20,
+      "repeat_days": 20,
       "max_repeat_days": 6
     },
     {
       "smd_id": "4A01",
       "anc_id": "4A",
       "ward": 4,
-      "total": 89,
-      "trash": 50,
+      "total": 88,
+      "trash": 49,
       "recycling": 39,
       "unique_addrs": 46,
       "repeat_addrs": 12,
       "single_addrs": 34,
       "repeat_rate": 26.1,
-      "repeat_tickets": 51,
-      "max_repeat_days": 20
+      "repeat_tickets": 53,
+      "repeat_days": 50,
+      "max_repeat_days": 19
     },
     {
       "smd_id": "3C06",
@@ -3957,7 +4233,8 @@
       "repeat_addrs": 2,
       "single_addrs": 7,
       "repeat_rate": 22.2,
-      "repeat_tickets": 6,
+      "repeat_tickets": 7,
+      "repeat_days": 6,
       "max_repeat_days": 3
     },
     {
@@ -3971,7 +4248,8 @@
       "repeat_addrs": 24,
       "single_addrs": 58,
       "repeat_rate": 29.3,
-      "repeat_tickets": 62,
+      "repeat_tickets": 63,
+      "repeat_days": 62,
       "max_repeat_days": 5
     },
     {
@@ -3986,6 +4264,7 @@
       "single_addrs": 12,
       "repeat_rate": 42.9,
       "repeat_tickets": 24,
+      "repeat_days": 24,
       "max_repeat_days": 5
     },
     {
@@ -3999,7 +4278,8 @@
       "repeat_addrs": 7,
       "single_addrs": 12,
       "repeat_rate": 36.8,
-      "repeat_tickets": 19,
+      "repeat_tickets": 20,
+      "repeat_days": 19,
       "max_repeat_days": 4
     },
     {
@@ -4014,6 +4294,7 @@
       "single_addrs": 14,
       "repeat_rate": 33.3,
       "repeat_tickets": 14,
+      "repeat_days": 14,
       "max_repeat_days": 2
     },
     {
@@ -4028,6 +4309,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -4041,7 +4323,8 @@
       "repeat_addrs": 4,
       "single_addrs": 13,
       "repeat_rate": 23.5,
-      "repeat_tickets": 10,
+      "repeat_tickets": 13,
+      "repeat_days": 10,
       "max_repeat_days": 3
     },
     {
@@ -4055,7 +4338,8 @@
       "repeat_addrs": 4,
       "single_addrs": 26,
       "repeat_rate": 13.3,
-      "repeat_tickets": 8,
+      "repeat_tickets": 11,
+      "repeat_days": 8,
       "max_repeat_days": 2
     },
     {
@@ -4070,20 +4354,22 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
       "smd_id": "1A07",
       "anc_id": "1A",
       "ward": 1,
-      "total": 89,
+      "total": 90,
       "trash": 48,
-      "recycling": 41,
+      "recycling": 42,
       "unique_addrs": 54,
       "repeat_addrs": 16,
       "single_addrs": 38,
       "repeat_rate": 29.6,
-      "repeat_tickets": 45,
+      "repeat_tickets": 51,
+      "repeat_days": 46,
       "max_repeat_days": 6
     },
     {
@@ -4097,7 +4383,8 @@
       "repeat_addrs": 3,
       "single_addrs": 6,
       "repeat_rate": 33.3,
-      "repeat_tickets": 14,
+      "repeat_tickets": 15,
+      "repeat_days": 14,
       "max_repeat_days": 9
     },
     {
@@ -4112,6 +4399,7 @@
       "single_addrs": 11,
       "repeat_rate": 15.4,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -4125,7 +4413,8 @@
       "repeat_addrs": 10,
       "single_addrs": 24,
       "repeat_rate": 29.4,
-      "repeat_tickets": 36,
+      "repeat_tickets": 43,
+      "repeat_days": 36,
       "max_repeat_days": 12
     },
     {
@@ -4139,7 +4428,8 @@
       "repeat_addrs": 11,
       "single_addrs": 36,
       "repeat_rate": 23.4,
-      "repeat_tickets": 25,
+      "repeat_tickets": 27,
+      "repeat_days": 25,
       "max_repeat_days": 3
     },
     {
@@ -4153,7 +4443,8 @@
       "repeat_addrs": 18,
       "single_addrs": 30,
       "repeat_rate": 37.5,
-      "repeat_tickets": 60,
+      "repeat_tickets": 63,
+      "repeat_days": 60,
       "max_repeat_days": 8
     },
     {
@@ -4168,6 +4459,7 @@
       "single_addrs": 2,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -4181,35 +4473,38 @@
       "repeat_addrs": 16,
       "single_addrs": 40,
       "repeat_rate": 28.6,
-      "repeat_tickets": 67,
+      "repeat_tickets": 70,
+      "repeat_days": 67,
       "max_repeat_days": 11
     },
     {
       "smd_id": "4B01",
       "anc_id": "4B",
       "ward": 4,
-      "total": 84,
-      "trash": 61,
-      "recycling": 23,
-      "unique_addrs": 49,
+      "total": 80,
+      "trash": 58,
+      "recycling": 22,
+      "unique_addrs": 47,
       "repeat_addrs": 13,
-      "single_addrs": 36,
-      "repeat_rate": 26.5,
-      "repeat_tickets": 41,
+      "single_addrs": 34,
+      "repeat_rate": 27.7,
+      "repeat_tickets": 45,
+      "repeat_days": 41,
       "max_repeat_days": 7
     },
     {
       "smd_id": "3A02",
       "anc_id": "3A",
       "ward": 3,
-      "total": 24,
-      "trash": 19,
+      "total": 23,
+      "trash": 18,
       "recycling": 5,
-      "unique_addrs": 13,
+      "unique_addrs": 12,
       "repeat_addrs": 6,
-      "single_addrs": 7,
-      "repeat_rate": 46.2,
-      "repeat_tickets": 15,
+      "single_addrs": 6,
+      "repeat_rate": 50.0,
+      "repeat_tickets": 17,
+      "repeat_days": 15,
       "max_repeat_days": 4
     },
     {
@@ -4224,6 +4519,7 @@
       "single_addrs": 19,
       "repeat_rate": 32.1,
       "repeat_tickets": 19,
+      "repeat_days": 19,
       "max_repeat_days": 3
     },
     {
@@ -4238,6 +4534,7 @@
       "single_addrs": 4,
       "repeat_rate": 60.0,
       "repeat_tickets": 13,
+      "repeat_days": 13,
       "max_repeat_days": 3
     },
     {
@@ -4251,7 +4548,8 @@
       "repeat_addrs": 2,
       "single_addrs": 2,
       "repeat_rate": 50.0,
-      "repeat_tickets": 16,
+      "repeat_tickets": 21,
+      "repeat_days": 16,
       "max_repeat_days": 14
     },
     {
@@ -4265,7 +4563,8 @@
       "repeat_addrs": 14,
       "single_addrs": 21,
       "repeat_rate": 40.0,
-      "repeat_tickets": 48,
+      "repeat_tickets": 56,
+      "repeat_days": 48,
       "max_repeat_days": 6
     },
     {
@@ -4279,7 +4578,8 @@
       "repeat_addrs": 23,
       "single_addrs": 62,
       "repeat_rate": 27.1,
-      "repeat_tickets": 59,
+      "repeat_tickets": 61,
+      "repeat_days": 59,
       "max_repeat_days": 7
     },
     {
@@ -4293,7 +4593,8 @@
       "repeat_addrs": 28,
       "single_addrs": 30,
       "repeat_rate": 48.3,
-      "repeat_tickets": 70,
+      "repeat_tickets": 73,
+      "repeat_days": 70,
       "max_repeat_days": 5
     },
     {
@@ -4307,7 +4608,8 @@
       "repeat_addrs": 8,
       "single_addrs": 26,
       "repeat_rate": 23.5,
-      "repeat_tickets": 22,
+      "repeat_tickets": 25,
+      "repeat_days": 22,
       "max_repeat_days": 4
     },
     {
@@ -4322,6 +4624,7 @@
       "single_addrs": 7,
       "repeat_rate": 12.5,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -4335,7 +4638,8 @@
       "repeat_addrs": 18,
       "single_addrs": 22,
       "repeat_rate": 45.0,
-      "repeat_tickets": 77,
+      "repeat_tickets": 90,
+      "repeat_days": 77,
       "max_repeat_days": 11
     },
     {
@@ -4350,6 +4654,7 @@
       "single_addrs": 13,
       "repeat_rate": 48.0,
       "repeat_tickets": 36,
+      "repeat_days": 36,
       "max_repeat_days": 7
     },
     {
@@ -4364,6 +4669,7 @@
       "single_addrs": 4,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -4378,6 +4684,7 @@
       "single_addrs": 3,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 1
     },
     {
@@ -4391,7 +4698,8 @@
       "repeat_addrs": 7,
       "single_addrs": 16,
       "repeat_rate": 30.4,
-      "repeat_tickets": 17,
+      "repeat_tickets": 19,
+      "repeat_days": 17,
       "max_repeat_days": 4
     },
     {
@@ -4406,6 +4714,7 @@
       "single_addrs": 8,
       "repeat_rate": 27.3,
       "repeat_tickets": 6,
+      "repeat_days": 6,
       "max_repeat_days": 2
     },
     {
@@ -4419,7 +4728,8 @@
       "repeat_addrs": 6,
       "single_addrs": 3,
       "repeat_rate": 66.7,
-      "repeat_tickets": 25,
+      "repeat_tickets": 27,
+      "repeat_days": 25,
       "max_repeat_days": 7
     },
     {
@@ -4433,7 +4743,8 @@
       "repeat_addrs": 13,
       "single_addrs": 40,
       "repeat_rate": 24.5,
-      "repeat_tickets": 38,
+      "repeat_tickets": 42,
+      "repeat_days": 38,
       "max_repeat_days": 9
     },
     {
@@ -4447,21 +4758,23 @@
       "repeat_addrs": 26,
       "single_addrs": 41,
       "repeat_rate": 38.8,
-      "repeat_tickets": 74,
+      "repeat_tickets": 79,
+      "repeat_days": 74,
       "max_repeat_days": 7
     },
     {
       "smd_id": "3E04",
       "anc_id": "3E",
       "ward": 3,
-      "total": 101,
-      "trash": 68,
-      "recycling": 33,
-      "unique_addrs": 49,
+      "total": 98,
+      "trash": 67,
+      "recycling": 31,
+      "unique_addrs": 47,
       "repeat_addrs": 16,
-      "single_addrs": 33,
-      "repeat_rate": 32.7,
-      "repeat_tickets": 60,
+      "single_addrs": 31,
+      "repeat_rate": 34.0,
+      "repeat_tickets": 66,
+      "repeat_days": 60,
       "max_repeat_days": 14
     },
     {
@@ -4475,7 +4788,8 @@
       "repeat_addrs": 19,
       "single_addrs": 46,
       "repeat_rate": 29.2,
-      "repeat_tickets": 57,
+      "repeat_tickets": 63,
+      "repeat_days": 57,
       "max_repeat_days": 11
     },
     {
@@ -4489,7 +4803,8 @@
       "repeat_addrs": 8,
       "single_addrs": 12,
       "repeat_rate": 40.0,
-      "repeat_tickets": 32,
+      "repeat_tickets": 33,
+      "repeat_days": 32,
       "max_repeat_days": 12
     },
     {
@@ -4503,7 +4818,8 @@
       "repeat_addrs": 2,
       "single_addrs": 1,
       "repeat_rate": 66.7,
-      "repeat_tickets": 5,
+      "repeat_tickets": 7,
+      "repeat_days": 5,
       "max_repeat_days": 3
     },
     {
@@ -4517,7 +4833,8 @@
       "repeat_addrs": 23,
       "single_addrs": 34,
       "repeat_rate": 40.4,
-      "repeat_tickets": 58,
+      "repeat_tickets": 61,
+      "repeat_days": 58,
       "max_repeat_days": 5
     },
     {
@@ -4532,6 +4849,7 @@
       "single_addrs": 11,
       "repeat_rate": 21.4,
       "repeat_tickets": 7,
+      "repeat_days": 7,
       "max_repeat_days": 3
     },
     {
@@ -4546,6 +4864,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -4559,7 +4878,8 @@
       "repeat_addrs": 14,
       "single_addrs": 14,
       "repeat_rate": 50.0,
-      "repeat_tickets": 41,
+      "repeat_tickets": 46,
+      "repeat_days": 41,
       "max_repeat_days": 5
     },
     {
@@ -4574,6 +4894,7 @@
       "single_addrs": 2,
       "repeat_rate": 71.4,
       "repeat_tickets": 12,
+      "repeat_days": 12,
       "max_repeat_days": 3
     },
     {
@@ -4587,7 +4908,8 @@
       "repeat_addrs": 11,
       "single_addrs": 31,
       "repeat_rate": 26.2,
-      "repeat_tickets": 27,
+      "repeat_tickets": 28,
+      "repeat_days": 27,
       "max_repeat_days": 3
     },
     {
@@ -4601,7 +4923,8 @@
       "repeat_addrs": 11,
       "single_addrs": 55,
       "repeat_rate": 16.7,
-      "repeat_tickets": 30,
+      "repeat_tickets": 31,
+      "repeat_days": 30,
       "max_repeat_days": 5
     },
     {
@@ -4615,7 +4938,8 @@
       "repeat_addrs": 20,
       "single_addrs": 39,
       "repeat_rate": 33.9,
-      "repeat_tickets": 56,
+      "repeat_tickets": 60,
+      "repeat_days": 56,
       "max_repeat_days": 8
     },
     {
@@ -4629,7 +4953,8 @@
       "repeat_addrs": 5,
       "single_addrs": 26,
       "repeat_rate": 16.1,
-      "repeat_tickets": 18,
+      "repeat_tickets": 19,
+      "repeat_days": 18,
       "max_repeat_days": 5
     },
     {
@@ -4644,6 +4969,7 @@
       "single_addrs": 25,
       "repeat_rate": 7.4,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -4658,6 +4984,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -4672,6 +4999,7 @@
       "single_addrs": 14,
       "repeat_rate": 12.5,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -4685,7 +5013,8 @@
       "repeat_addrs": 15,
       "single_addrs": 47,
       "repeat_rate": 24.2,
-      "repeat_tickets": 36,
+      "repeat_tickets": 39,
+      "repeat_days": 36,
       "max_repeat_days": 4
     },
     {
@@ -4700,6 +5029,7 @@
       "single_addrs": 16,
       "repeat_rate": 15.8,
       "repeat_tickets": 7,
+      "repeat_days": 7,
       "max_repeat_days": 3
     },
     {
@@ -4713,7 +5043,8 @@
       "repeat_addrs": 15,
       "single_addrs": 44,
       "repeat_rate": 25.4,
-      "repeat_tickets": 41,
+      "repeat_tickets": 44,
+      "repeat_days": 41,
       "max_repeat_days": 4
     },
     {
@@ -4727,7 +5058,8 @@
       "repeat_addrs": 18,
       "single_addrs": 25,
       "repeat_rate": 41.9,
-      "repeat_tickets": 59,
+      "repeat_tickets": 63,
+      "repeat_days": 59,
       "max_repeat_days": 9
     },
     {
@@ -4741,7 +5073,8 @@
       "repeat_addrs": 19,
       "single_addrs": 57,
       "repeat_rate": 25.0,
-      "repeat_tickets": 50,
+      "repeat_tickets": 52,
+      "repeat_days": 50,
       "max_repeat_days": 4
     },
     {
@@ -4756,6 +5089,7 @@
       "single_addrs": 2,
       "repeat_rate": 50.0,
       "repeat_tickets": 4,
+      "repeat_days": 4,
       "max_repeat_days": 2
     },
     {
@@ -4769,7 +5103,8 @@
       "repeat_addrs": 22,
       "single_addrs": 53,
       "repeat_rate": 29.3,
-      "repeat_tickets": 61,
+      "repeat_tickets": 64,
+      "repeat_days": 61,
       "max_repeat_days": 6
     },
     {
@@ -4783,7 +5118,8 @@
       "repeat_addrs": 14,
       "single_addrs": 47,
       "repeat_rate": 23.0,
-      "repeat_tickets": 31,
+      "repeat_tickets": 35,
+      "repeat_days": 31,
       "max_repeat_days": 3
     },
     {
@@ -4798,20 +5134,22 @@
       "single_addrs": 5,
       "repeat_rate": 16.7,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
       "smd_id": "5E03",
       "anc_id": "5E",
       "ward": 5,
-      "total": 198,
-      "trash": 115,
+      "total": 200,
+      "trash": 117,
       "recycling": 83,
-      "unique_addrs": 117,
-      "repeat_addrs": 36,
+      "unique_addrs": 118,
+      "repeat_addrs": 37,
       "single_addrs": 81,
-      "repeat_rate": 30.8,
-      "repeat_tickets": 97,
+      "repeat_rate": 31.4,
+      "repeat_tickets": 109,
+      "repeat_days": 99,
       "max_repeat_days": 8
     },
     {
@@ -4826,6 +5164,7 @@
       "single_addrs": 2,
       "repeat_rate": 33.3,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -4840,12 +5179,13 @@
       "single_addrs": 15,
       "repeat_rate": 25.0,
       "repeat_tickets": 15,
+      "repeat_days": 15,
       "max_repeat_days": 5
     },
     {
       "smd_id": "8F05",
       "anc_id": "8F",
-      "ward": 8,
+      "ward": 6,
       "total": 0,
       "trash": 0,
       "recycling": 0,
@@ -4854,6 +5194,7 @@
       "single_addrs": 0,
       "repeat_rate": 0.0,
       "repeat_tickets": 0,
+      "repeat_days": 0,
       "max_repeat_days": 0
     },
     {
@@ -4867,7 +5208,8 @@
       "repeat_addrs": 5,
       "single_addrs": 19,
       "repeat_rate": 20.8,
-      "repeat_tickets": 19,
+      "repeat_tickets": 21,
+      "repeat_days": 19,
       "max_repeat_days": 9
     },
     {
@@ -4881,7 +5223,8 @@
       "repeat_addrs": 9,
       "single_addrs": 32,
       "repeat_rate": 22.0,
-      "repeat_tickets": 24,
+      "repeat_tickets": 25,
+      "repeat_days": 24,
       "max_repeat_days": 4
     },
     {
@@ -4896,6 +5239,7 @@
       "single_addrs": 2,
       "repeat_rate": 33.3,
       "repeat_tickets": 2,
+      "repeat_days": 2,
       "max_repeat_days": 2
     },
     {
@@ -4910,6 +5254,7 @@
       "single_addrs": 5,
       "repeat_rate": 16.7,
       "repeat_tickets": 3,
+      "repeat_days": 3,
       "max_repeat_days": 3
     }
   ]

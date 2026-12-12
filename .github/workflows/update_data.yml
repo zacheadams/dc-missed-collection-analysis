@@ -2,10 +2,8 @@ name: Scheduled 311 Data Refresh
 
 on:
   # schedule:
-  #   # Scheduled runs disabled (previously ran every Monday at 10:00 AM UTC)
   #   - cron: '0 10 * * 1'
   workflow_dispatch:
-    # Allows manual trigger via the GitHub Actions tab
 
 permissions:
   contents: write
@@ -39,8 +37,9 @@ jobs:
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: dc-311-sentinel/data/raw
-          key: dc-311-raw-parquet-v1-${{ hashFiles('dc-311-sentinel/scripts/fetch_311_data.py') }}
+          key: dc-311-raw-parquet-v2-${{ hashFiles('dc-311-sentinel/scripts/fetch_311_data.py') }}-${{ github.run_id }}
           restore-keys: |
+            dc-311-raw-parquet-v2-${{ hashFiles('dc-311-sentinel/scripts/fetch_311_data.py') }}-
             dc-311-raw-parquet-v1-
 
       - name: Install Python dependencies
@@ -50,7 +49,6 @@ jobs:
         working-directory: dc-311-sentinel
         run: |
           python scripts/fetch_boundaries.py
-          python scripts/fetch_weather.py
           python scripts/fetch_311_data.py
           python scripts/build_warehouse.py
 
@@ -58,18 +56,23 @@ jobs:
         working-directory: dc-missed-collections
         env:
           SENTINEL_DIR: ${{ github.workspace }}/dc-311-sentinel
-        run: python scripts/update_pipeline.py
+        run: python scripts/update_pipeline.py --skip-deploy
+
+      - name: Verify outputs
+        working-directory: dc-missed-collections
+        env:
+          SENTINEL_DIR: ${{ github.workspace }}/dc-311-sentinel
+        run: python scripts/verify_route_tooltips.py
 
       - name: Commit and push changes
         working-directory: dc-missed-collections
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/*.json data/*.geojson index.html map.html report.html tables.html
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/dc_map_data_v2.json data/route_areas.json data/route_stats.json data/smd_address_stats.json index.html map.html report.html tables.html
           if git diff --staged --quiet; then
             echo "No data or application changes detected. Repository is already up to date."
           else
             git commit -m "Automated data refresh: $(date +'%Y-%m-%d')"
-            git pull --rebase
             git push
           fi
