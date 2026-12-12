@@ -64,7 +64,7 @@ jobs:
           SENTINEL_DIR: ${{ github.workspace }}/dc-311-sentinel
         run: |
           python -m unittest discover -s tests -v
-          python scripts/verify_route_tooltips.py
+          python scripts/verify_route_tooltips.py --require-browser
 
       - name: Commit and push changes
         working-directory: dc-missed-collections

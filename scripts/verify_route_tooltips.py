@@ -152,7 +152,12 @@ def verify():
 
     # 5. Headless Chrome DOM & Tooltip Execution Test
     import shutil
-    chrome_bin = shutil.which('google-chrome') or shutil.which('chromium-browser')
+    chrome_bin = (
+        shutil.which('google-chrome-stable')
+        or shutil.which('google-chrome')
+        or shutil.which('chromium-browser')
+        or shutil.which('chromium')
+    )
     if not chrome_bin:
         mac_chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
         if os.path.exists(mac_chrome):
